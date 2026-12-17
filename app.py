@@ -1,10 +1,10 @@
-
 import streamlit as st
 import pandas as pd
 import joblib
+import plotly.graph_objects as go
 
 # =====================================================
-# PAGE CONFIG
+# PAGE CONFIGURATION
 # =====================================================
 
 st.set_page_config(
@@ -52,17 +52,13 @@ st.markdown("""
     border-right: 1px solid var(--border);
 }
 
-[data-testid="stSidebar"] > div:first-child {
-    padding-top: 1.5rem;
-}
-
 h1, h2, h3 {
     font-family: 'Space Grotesk', sans-serif !important;
     color: var(--text) !important;
 }
 
-p, label, span {
-    font-family: 'DM Sans', sans-serif;
+p, label {
+    color: #CBD5E1;
 }
 
 #MainMenu, footer {
@@ -74,23 +70,25 @@ header[data-testid="stHeader"] {
 }
 
 .hero {
-    background: linear-gradient(115deg, #142A49 0%, #123B53 55%, #123448 100%);
+    background: linear-gradient(115deg, #142A49, #123B53 55%, #123448);
     border: 1px solid #28516E;
     border-radius: 22px;
     padding: 34px 36px;
-    position: relative;
-    overflow: hidden;
     margin-bottom: 28px;
     box-shadow: 0 15px 45px rgba(0,0,0,.2);
 }
 
-.hero:after {
-    content: "◈";
-    position: absolute;
-    right: 55px;
-    top: 0px;
-    font-size: 125px;
-    color: rgba(84,170,255,.13);
+.hero h1 {
+    font-size: 35px !important;
+    font-weight: 700 !important;
+    margin-bottom: 10px !important;
+}
+
+.hero p {
+    color: #BCD1E6;
+    font-size: 15px;
+    max-width: 720px;
+    line-height: 1.7;
 }
 
 .eyebrow {
@@ -99,19 +97,6 @@ header[data-testid="stHeader"] {
     font-size: 11px;
     font-weight: 800;
     margin-bottom: 12px;
-}
-
-.hero h1 {
-    font-size: 35px !important;
-    font-weight: 700 !important;
-    margin: 0 0 10px 0 !important;
-}
-
-.hero p {
-    color: #BCD1E6;
-    font-size: 15px;
-    max-width: 720px;
-    line-height: 1.7;
 }
 
 .section-heading {
@@ -128,7 +113,6 @@ header[data-testid="stHeader"] {
     border-radius: 17px;
     padding: 21px;
     min-height: 137px;
-    box-shadow: 0 8px 25px rgba(0,0,0,.12);
 }
 
 .kpi-icon {
@@ -161,7 +145,7 @@ header[data-testid="stHeader"] {
     background: linear-gradient(145deg, #111E31, #0F1A2B);
     border: 1px solid #253B56;
     border-radius: 18px;
-    padding: 23px;
+    padding: 20px;
     margin-bottom: 18px;
 }
 
@@ -244,16 +228,7 @@ div.stFormSubmitButton > button:hover {
     color: #F8FAFC !important;
 }
 
-[data-testid="stProgressBar"] > div > div {
-    background: linear-gradient(90deg, #347BFF, #28C5D7);
-}
-
-div[data-baseweb="select"] > div {
-    background: #14243A;
-    border-color: #304661;
-    border-radius: 9px;
-}
-
+div[data-baseweb="select"] > div,
 div[data-baseweb="input"] > div {
     background: #14243A;
     border-color: #304661;
@@ -281,7 +256,7 @@ hr {
 """, unsafe_allow_html=True)
 
 # =====================================================
-# MODEL
+# MODEL LOADING
 # =====================================================
 
 @st.cache_resource
@@ -296,7 +271,43 @@ except Exception as error:
     st.stop()
 
 # =====================================================
-# SIDEBAR
+# PLOTLY THEME
+# =====================================================
+
+CHART_COLORS = {
+    "blue": "#4388FF",
+    "cyan": "#28C5D7",
+    "purple": "#A78BFA",
+    "green": "#34D399",
+    "orange": "#F59E0B"
+}
+
+def chart_layout(fig, height=350):
+    fig.update_layout(
+        template="plotly_dark",
+        height=height,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(
+            family="DM Sans, sans-serif",
+            color="#B8C7DA",
+            size=12
+        ),
+        margin=dict(l=25, r=25, t=75, b=45),
+        hoverlabel=dict(
+            bgcolor="#17263A",
+            bordercolor="#4388FF",
+            font=dict(color="#FFFFFF")
+        ),
+        legend=dict(
+            bgcolor="rgba(0,0,0,0)",
+            font=dict(color="#CBD5E1")
+        )
+    )
+    return fig
+
+# =====================================================
+# SIDEBAR NAVIGATION
 # =====================================================
 
 def navigate_to_prediction():
@@ -306,6 +317,7 @@ if "page" not in st.session_state:
     st.session_state["page"] = "Dashboard"
 
 with st.sidebar:
+
     st.markdown("""
     <div style="padding:5px 0 18px;">
         <div style="font-size:27px;font-weight:800;color:#F1F5F9;">
@@ -318,7 +330,6 @@ with st.sidebar:
     """, unsafe_allow_html=True)
 
     st.divider()
-
     st.caption("WORKSPACE")
 
     page = st.radio(
@@ -329,7 +340,6 @@ with st.sidebar:
     )
 
     st.divider()
-
     st.markdown("#### PROJECT STATUS")
 
     st.markdown("""
@@ -351,7 +361,7 @@ with st.sidebar:
     st.caption("Python · Scikit-learn · Streamlit")
 
 # =====================================================
-# REUSABLE COMPONENTS
+# REUSABLE UI COMPONENTS
 # =====================================================
 
 def hero(title, description, eyebrow):
@@ -384,7 +394,7 @@ def panel_heading(title, subtitle):
     """, unsafe_allow_html=True)
 
 # =====================================================
-# DASHBOARD
+# DASHBOARD PAGE
 # =====================================================
 
 if page == "Dashboard":
@@ -393,11 +403,13 @@ if page == "Dashboard":
         "E-Commerce Behaviour Intelligence",
         "Transform browsing-session data into behavioural insights "
         "and intelligent purchase predictions.",
-        "DATA SCIENCE  /  PREDICTIVE ANALYTICS"
+        "DATA SCIENCE / PREDICTIVE ANALYTICS"
     )
 
-    st.markdown('<div class="section-heading">Platform Overview</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-heading">Platform Overview</div>',
+        unsafe_allow_html=True
+    )
 
     a, b, c, d = st.columns(4)
 
@@ -413,47 +425,206 @@ if page == "Dashboard":
     with d:
         kpi("↗", "TEST ACCURACY", "71.78%", "Held-out test set")
 
-    st.markdown('<div class="section-heading">Behavioural Intelligence</div>',
-                unsafe_allow_html=True)
+    # -------------------------------------------------
+    # BEHAVIOURAL SEGMENTATION
+    # -------------------------------------------------
+
+    st.markdown(
+        '<div class="section-heading">Behavioural Intelligence</div>',
+        unsafe_allow_html=True
+    )
 
     left, right = st.columns(2)
 
     with left:
+
         panel_heading(
             "◈ Session Segmentation",
             "Distribution of sessions identified through K-Means"
         )
 
-        cluster_df = pd.DataFrame({
-            "Sessions": [10810, 1520]
-        }, index=["Lower Engagement", "Higher Engagement"])
+        cluster_fig = go.Figure()
 
-        st.bar_chart(cluster_df, horizontal=True)
+        cluster_fig.add_trace(go.Bar(
+            y=["Lower Engagement", "Higher Engagement"],
+            x=[10810, 1520],
+            orientation="h",
+            marker=dict(
+                color=[
+                    CHART_COLORS["blue"],
+                    CHART_COLORS["cyan"]
+                ],
+                line=dict(width=0)
+            ),
+            text=["10,810", "1,520"],
+            textposition="outside",
+            textfont=dict(color="#E2E8F0", size=13),
+            hovertemplate=(
+                "<b>%{y}</b><br>"
+                "Sessions: %{x:,}<extra></extra>"
+            )
+        ))
+
+        cluster_fig.update_layout(
+            title=dict(
+                text="Behavioural Segment Distribution",
+                font=dict(size=16, color="#F1F5F9")
+            ),
+            xaxis=dict(
+                title="Number of Sessions",
+                showgrid=True,
+                gridcolor="#263B55",
+                zeroline=False
+            ),
+            yaxis=dict(
+                title="",
+                autorange="reversed"
+            ),
+            showlegend=False
+        )
+
+        chart_layout(cluster_fig, 350)
+
+        st.plotly_chart(
+            cluster_fig,
+            use_container_width=True
+        )
 
     with right:
+
         panel_heading(
-            "◈ Purchase Conversion by Cluster",
+            "◈ Purchase Conversion",
             "Observed purchase rates across behavioural groups"
         )
 
-        conversion_df = pd.DataFrame({
-            "Purchase Rate (%)": [13.57, 29.01]
-        }, index=["Cluster 0", "Cluster 1"])
+        conversion_fig = go.Figure()
 
-        st.bar_chart(conversion_df)
+        conversion_fig.add_trace(go.Bar(
+            x=["Cluster 0", "Cluster 1"],
+            y=[13.57, 29.01],
+            marker=dict(
+                color=[
+                    CHART_COLORS["blue"],
+                    CHART_COLORS["cyan"]
+                ],
+                line=dict(width=0)
+            ),
+            text=["13.57%", "29.01%"],
+            textposition="outside",
+            textfont=dict(color="#E2E8F0", size=14),
+            hovertemplate=(
+                "<b>%{x}</b><br>"
+                "Purchase Rate: %{y:.2f}%<extra></extra>"
+            )
+        ))
 
-    st.markdown('<div class="section-heading">Predictive Performance</div>',
-                unsafe_allow_html=True)
+        conversion_fig.update_layout(
+            title=dict(
+                text="Purchase Rate Across Clusters",
+                font=dict(size=16, color="#F1F5F9")
+            ),
+            yaxis=dict(
+                title="Purchase Rate (%)",
+                range=[0, 36],
+                showgrid=True,
+                gridcolor="#263B55",
+                zeroline=False
+            ),
+            xaxis=dict(title="Behavioural Cluster"),
+            showlegend=False
+        )
 
-    performance = pd.DataFrame({
-        "F1-Score": [0.3964, 0.3798, 0.4250]
-    }, index=[
+        chart_layout(conversion_fig, 350)
+
+        st.plotly_chart(
+            conversion_fig,
+            use_container_width=True
+        )
+
+    # -------------------------------------------------
+    # MODEL COMPARISON
+    # -------------------------------------------------
+
+    st.markdown(
+        '<div class="section-heading">Predictive Performance</div>',
+        unsafe_allow_html=True
+    )
+
+    panel_heading(
+        "◈ Machine Learning Model Comparison",
+        "Stratified 5-Fold Cross-Validation Results"
+    )
+
+    models = [
         "Logistic Regression",
         "Decision Tree",
         "Random Forest"
-    ])
+    ]
 
-    st.bar_chart(performance)
+    metrics = {
+        "Accuracy": [0.6468, 0.6316, 0.7256],
+        "Precision": [0.2694, 0.2575, 0.3146],
+        "Recall": [0.7496, 0.7287, 0.6553],
+        "F1-Score": [0.3964, 0.3798, 0.4250],
+        "ROC-AUC": [0.7526, 0.7239, 0.7825]
+    }
+
+    metric_colors = {
+        "Accuracy": CHART_COLORS["blue"],
+        "Precision": CHART_COLORS["purple"],
+        "Recall": CHART_COLORS["orange"],
+        "F1-Score": CHART_COLORS["cyan"],
+        "ROC-AUC": CHART_COLORS["green"]
+    }
+
+    model_fig = go.Figure()
+
+    for metric, values in metrics.items():
+
+        model_fig.add_trace(go.Bar(
+            name=metric,
+            x=models,
+            y=values,
+            marker_color=metric_colors[metric],
+            text=[f"{v:.3f}" for v in values],
+            textposition="outside",
+            textfont=dict(size=10),
+            hovertemplate=(
+                "<b>%{x}</b><br>" +
+                metric + ": %{y:.4f}<extra></extra>"
+            )
+        ))
+
+    model_fig.update_layout(
+        barmode="group",
+        title=dict(
+            text="Five-Fold Cross-Validation Performance",
+            font=dict(size=18, color="#F1F5F9")
+        ),
+        yaxis=dict(
+            title="Metric Score",
+            range=[0, 1.12],
+            showgrid=True,
+            gridcolor="#263B55",
+            zeroline=False
+        ),
+        xaxis=dict(title="Classification Models"),
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="center",
+            x=0.5
+        ),
+        hovermode="x unified"
+    )
+
+    chart_layout(model_fig, 460)
+
+    st.plotly_chart(
+        model_fig,
+        use_container_width=True
+    )
 
     st.markdown("""
     <div class="panel">
@@ -473,7 +644,7 @@ if page == "Dashboard":
     )
 
 # =====================================================
-# PURCHASE PREDICTOR
+# PURCHASE PREDICTOR PAGE
 # =====================================================
 
 elif page == "Purchase Predictor":
@@ -482,11 +653,13 @@ elif page == "Purchase Predictor":
         "Purchase Intention Predictor",
         "Configure a browsing session and let the trained model "
         "estimate its purchase probability.",
-        "MACHINE LEARNING  /  LIVE INFERENCE"
+        "MACHINE LEARNING / LIVE INFERENCE"
     )
 
-    st.markdown('<div class="section-heading">Session Configuration</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-heading">Session Configuration</div>',
+        unsafe_allow_html=True
+    )
 
     with st.form("prediction_form"):
 
@@ -554,14 +727,18 @@ elif page == "Purchase Predictor":
         with c1:
             bounce_rates = st.number_input(
                 "Bounce Rate",
-                0.0, 1.0, 0.01,
+                min_value=0.0,
+                max_value=1.0,
+                value=0.01,
                 format="%.3f"
             )
 
         with c2:
             exit_rates = st.number_input(
                 "Exit Rate",
-                0.0, 1.0, 0.02,
+                min_value=0.0,
+                max_value=1.0,
+                value=0.02,
                 format="%.3f"
             )
 
@@ -576,15 +753,22 @@ elif page == "Purchase Predictor":
         c1, c2 = st.columns(2)
 
         with c1:
+
             month = st.selectbox(
                 "Month",
-                ["Feb", "Mar", "May", "June", "Jul",
-                 "Aug", "Sep", "Oct", "Nov", "Dec"]
+                [
+                    "Feb", "Mar", "May", "June", "Jul",
+                    "Aug", "Sep", "Oct", "Nov", "Dec"
+                ]
             )
 
             visitor_type = st.selectbox(
                 "Visitor Type",
-                ["Returning_Visitor", "New_Visitor", "Other"]
+                [
+                    "Returning_Visitor",
+                    "New_Visitor",
+                    "Other"
+                ]
             )
 
             weekend = st.selectbox(
@@ -594,20 +778,25 @@ elif page == "Purchase Predictor":
             )
 
         with c2:
+
             operating_systems = st.selectbox(
-                "Operating System", list(range(1, 9))
+                "Operating System",
+                list(range(1, 9))
             )
 
             browser = st.selectbox(
-                "Browser", list(range(1, 14))
+                "Browser",
+                list(range(1, 14))
             )
 
             region = st.selectbox(
-                "Region", list(range(1, 10))
+                "Region",
+                list(range(1, 10))
             )
 
             traffic_type = st.selectbox(
-                "Traffic Type", list(range(1, 21))
+                "Traffic Type",
+                list(range(1, 21))
             )
 
         submitted = st.form_submit_button(
@@ -615,14 +804,16 @@ elif page == "Purchase Predictor":
             use_container_width=True
         )
 
-    # =================================================
-    # PREDICTION
-    # =================================================
+    # -------------------------------------------------
+    # PREDICTION LOGIC
+    # -------------------------------------------------
 
     if submitted:
 
         total_pages = (
-            administrative + informational + product_related
+            administrative +
+            informational +
+            product_related
         )
 
         total_duration = (
@@ -633,7 +824,8 @@ elif page == "Purchase Predictor":
 
         average_time = (
             total_duration / total_pages
-            if total_pages > 0 else None
+            if total_pages > 0
+            else None
         )
 
         input_data = pd.DataFrame([{
@@ -659,69 +851,85 @@ elif page == "Purchase Predictor":
             "Weekend": weekend
         }])
 
-        prediction = model.predict(input_data)[0]
-        probabilities = model.predict_proba(input_data)[0]
-        probability = float(probabilities[1])
+        try:
+            prediction = model.predict(input_data)[0]
+            probabilities = model.predict_proba(input_data)[0]
+            probability = float(probabilities[1])
 
-        st.divider()
-        st.markdown('<div class="section-heading">Prediction Analysis</div>',
-                    unsafe_allow_html=True)
+            st.divider()
 
-        left, right = st.columns([1.4, 1])
-
-        with left:
-            if prediction == 1:
-                st.markdown("""
-                <div class="result-card">
-                    <div class="result-label">PREDICTION OUTCOME</div>
-                    <h2>✦ Purchase Predicted</h2>
-                    <p>The model classified this session
-                    as a potential purchasing session.</p>
-                </div>
-                """, unsafe_allow_html=True)
-            else:
-                st.markdown("""
-                <div class="result-negative">
-                    <div class="result-label">PREDICTION OUTCOME</div>
-                    <h2>◈ No Purchase Predicted</h2>
-                    <p>The model classified this session
-                    as a non-purchasing session.</p>
-                </div>
-                """, unsafe_allow_html=True)
-
-        with right:
-            st.markdown("""
-            <div class="panel">
-                <div class="panel-title">Purchase Probability</div>
-            </div>
-            """, unsafe_allow_html=True)
-
-            st.metric(
-                "Estimated Probability",
-                f"{probability * 100:.2f}%"
+            st.markdown(
+                '<div class="section-heading">Prediction Analysis</div>',
+                unsafe_allow_html=True
             )
 
-            st.progress(probability)
+            left, right = st.columns([1.4, 1])
 
-            st.caption(
-                "Model-estimated probability. "
-                "Not a guarantee of an actual purchase."
-            )
+            with left:
 
-        with st.expander("View session feature details"):
-            st.dataframe(input_data, use_container_width=True)
+                if prediction == 1:
+
+                    st.markdown("""
+                    <div class="result-card">
+                        <div class="result-label">PREDICTION OUTCOME</div>
+                        <h2>✦ Purchase Predicted</h2>
+                        <p>The model classified this session
+                        as a potential purchasing session.</p>
+                    </div>
+                    """, unsafe_allow_html=True)
+
+                else:
+
+                    st.markdown("""
+                    <div class="result-negative">
+                        <div class="result-label">PREDICTION OUTCOME</div>
+                        <h2>◈ No Purchase Predicted</h2>
+                        <p>The model classified this session
+                        as a non-purchasing session.</p>
+                    </div>
+                    """, unsafe_allow_html=True)
+
+            with right:
+
+                st.markdown("""
+                <div class="panel">
+                    <div class="panel-title">Purchase Probability</div>
+                </div>
+                """, unsafe_allow_html=True)
+
+                st.metric(
+                    "Estimated Probability",
+                    f"{probability * 100:.2f}%"
+                )
+
+                st.progress(probability)
+
+                st.caption(
+                    "Model-estimated probability, "
+                    "not a guarantee of an actual purchase."
+                )
+
+            with st.expander("View session feature details"):
+                st.dataframe(
+                    input_data,
+                    use_container_width=True
+                )
+
+        except Exception as error:
+            st.error("Prediction failed. Please check the input values.")
+            st.exception(error)
 
 # =====================================================
-# MODEL ANALYTICS
+# MODEL ANALYTICS PAGE
 # =====================================================
 
 elif page == "Model Analytics":
 
     hero(
         "Model Performance & Analytics",
-        "Explore the predictive models, evaluation metrics "
-        "and analytical findings from the project.",
-        "MODEL EVALUATION  /  PERFORMANCE"
+        "Explore the predictive performance and evaluation "
+        "results of the machine learning models.",
+        "MODEL EVALUATION / PERFORMANCE"
     )
 
     a, b, c = st.columns(3)
@@ -730,13 +938,15 @@ elif page == "Model Analytics":
         st.metric("Test Accuracy", "71.78%")
 
     with b:
-        st.metric("Cross-Validation F1", "0.4250")
+        st.metric("CV F1-Score", "0.4250")
 
     with c:
-        st.metric("Cross-Validation ROC-AUC", "0.7825")
+        st.metric("CV ROC-AUC", "0.7825")
 
-    st.markdown('<div class="section-heading">Model Comparison</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-heading">Model Comparison</div>',
+        unsafe_allow_html=True
+    )
 
     comparison = pd.DataFrame({
         "Accuracy": [0.6468, 0.6316, 0.7256],
@@ -755,35 +965,48 @@ elif page == "Model Analytics":
         use_container_width=True
     )
 
-    st.markdown('<div class="section-heading">Project Methodology</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-heading">Project Methodology</div>',
+        unsafe_allow_html=True
+    )
 
     st.markdown("""
     <div class="panel">
         <div class="panel-title">01 · Data Preparation</div>
-        <p style="color:#9FB1C7;">Data inspection, cleaning, missing-value handling,
-        feature engineering and preprocessing.</p>
+        <p style="color:#9FB1C7;">
+        Data inspection, cleaning, missing-value handling,
+        feature engineering and preprocessing.
+        </p>
         <hr>
         <div class="panel-title">02 · Exploratory Analysis</div>
-        <p style="color:#9FB1C7;">Behavioural patterns, statistical analysis,
-        feature relationships and visual exploration.</p>
+        <p style="color:#9FB1C7;">
+        Behavioural patterns, statistical analysis,
+        feature relationships and visual exploration.
+        </p>
         <hr>
         <div class="panel-title">03 · Predictive Modelling</div>
-        <p style="color:#9FB1C7;">Logistic Regression, Decision Tree,
-        Random Forest and cross-validation.</p>
+        <p style="color:#9FB1C7;">
+        Logistic Regression, Decision Tree,
+        Random Forest and cross-validation.
+        </p>
         <hr>
         <div class="panel-title">04 · Unsupervised Learning</div>
-        <p style="color:#9FB1C7;">K-Means clustering and behavioural segmentation.</p>
+        <p style="color:#9FB1C7;">
+        K-Means clustering and behavioural segmentation.
+        </p>
         <hr>
         <div class="panel-title">05 · Deployment</div>
-        <p style="color:#9FB1C7;">Interactive predictions using the saved
-        preprocessing and classification pipeline.</p>
+        <p style="color:#9FB1C7;">
+        Interactive predictions using the saved
+        preprocessing and classification pipeline.
+        </p>
     </div>
     """, unsafe_allow_html=True)
 
     st.info(
-        "Random Forest achieved the strongest overall cross-validation "
-        "F1-score and ROC-AUC. Logistic Regression achieved higher recall."
+        "Random Forest achieved the strongest overall "
+        "cross-validation F1-score and ROC-AUC. "
+        "Logistic Regression achieved higher recall."
     )
 
 # =====================================================
