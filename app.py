@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import joblib
@@ -1495,118 +1494,103 @@ elif page == "Model Analytics":
             for metric in metric_columns
         )
 
+        # Keep CSS in a normal string, NOT inside an f-string.
+        # This prevents Python from interpreting CSS braces as expressions.
+        benchmark_css = """
+        <style>
+            html, body {
+                margin: 0;
+                padding: 0;
+                background: transparent;
+                color: #F1F5FC;
+                font-family: Arial, sans-serif;
+            }
+            .benchmark-wrap {
+                width: 100%;
+                overflow-x: auto;
+                border-radius: 14px;
+                border: 1px solid rgba(137,166,205,.16);
+                background: #101B2B;
+            }
+            .benchmark-table {
+                width: 100%;
+                min-width: 760px;
+                border-collapse: separate;
+                border-spacing: 0;
+            }
+            .benchmark-table th {
+                background: #172943;
+                color: #69CFE3;
+                padding: 15px 12px;
+                text-align: center;
+                font-size: 11px;
+                letter-spacing: 1px;
+                font-weight: 800;
+                border-bottom: 1px solid rgba(105,207,227,.2);
+                white-space: nowrap;
+            }
+            .benchmark-table th:first-child,
+            .benchmark-table td:first-child {
+                text-align: left;
+            }
+            .benchmark-table td {
+                padding: 15px 12px;
+                text-align: center;
+                font-size: 13px;
+                color: #C8D5E7;
+                border-bottom: 1px solid rgba(137,166,205,.10);
+                background: #101B2B;
+                white-space: nowrap;
+            }
+            .benchmark-table tr:nth-child(even) td {
+                background: #142238;
+            }
+            .benchmark-table tr:last-child td {
+                border-bottom: 0;
+            }
+            .benchmark-table .model-name {
+                color: #F1F5FC;
+                font-weight: 700;
+            }
+            .benchmark-table .best-row td {
+                background: rgba(66,214,164,.08);
+            }
+            .benchmark-table .best-value {
+                color: #42D6A4;
+                font-weight: 800;
+            }
+            .benchmark-table .metric-value {
+                color: #C8D5E7;
+            }
+            .benchmark-tag {
+                display: inline-block;
+                margin-left: 7px;
+                padding: 3px 7px;
+                border-radius: 20px;
+                background: rgba(66,214,164,.13);
+                color: #42D6A4;
+                font-size: 9px;
+                font-weight: 800;
+                letter-spacing: .5px;
+            }
+            .benchmark-note {
+                margin: 11px 2px 0;
+                color: #91A5BF;
+                font-size: 11px;
+                line-height: 1.6;
+            }
+        </style>
+        """
+
         table_html = f"""
         <html>
-        <head>
-            <style>
-                body {
-                    margin: 0;
-                    padding: 0;
-                    background: transparent;
-                    font-family: 'DM Sans', sans-serif;
-                }
-
-                .benchmark-wrap {
-                    width: 100%;
-                    overflow-x: auto;
-                    border-radius: 15px;
-                    border: 1px solid rgba(137,166,205,.16);
-                    background: #101B2B;
-                }
-
-                .benchmark-table {
-                    width: 100%;
-                    min-width: 760px;
-                    border-collapse: separate;
-                    border-spacing: 0;
-                    font-family: 'DM Sans', sans-serif;
-                }
-
-                .benchmark-table th {
-                    background: #172943;
-                    color: #69CFE3;
-                    padding: 17px 14px;
-                    text-align: center;
-                    font-size: 11px;
-                    letter-spacing: 1px;
-                    font-weight: 800;
-                    border-bottom: 1px solid rgba(105,207,227,.2);
-                    white-space: nowrap;
-                }
-
-                .benchmark-table td {
-                    padding: 17px 14px;
-                    text-align: center;
-                    font-size: 13px;
-                    color: #C8D5E7;
-                    border-bottom: 1px solid rgba(137,166,205,.10);
-                    background: #101B2B;
-                    white-space: nowrap;
-                }
-
-                .benchmark-table tr:nth-child(even) td {
-                    background: #142238;
-                }
-
-                .benchmark-table tr:last-child td {
-                    border-bottom: none;
-                }
-
-                .benchmark-table .model-name {
-                    text-align: left;
-                    font-weight: 700;
-                    color: #EAF2FF;
-                    white-space: nowrap;
-                }
-
-                .benchmark-table .best-row td {
-                    background: rgba(35,139,139,.13);
-                    border-top: 1px solid rgba(53,213,223,.18);
-                    border-bottom: 1px solid rgba(53,213,223,.18);
-                }
-
-                .benchmark-table .best-row .model-name {
-                    color: #55D6D9;
-                }
-
-                .benchmark-table .best-value {
-                    color: #55D6A4;
-                    font-weight: 800;
-                }
-
-                .benchmark-table .metric-value {
-                    font-variant-numeric: tabular-nums;
-                    font-weight: 600;
-                }
-
-                .benchmark-tag {
-                    display: inline-block;
-                    margin-left: 7px;
-                    font-size: 8px;
-                    font-weight: 800;
-                    letter-spacing: .8px;
-                    color: #51D9C0;
-                    background: rgba(66,214,164,.10);
-                    border: 1px solid rgba(66,214,164,.2);
-                    border-radius: 20px;
-                    padding: 4px 7px;
-                    vertical-align: middle;
-                }
-
-                .benchmark-note {
-                    color: #8297B2;
-                    font-size: 11px;
-                    margin-top: 13px;
-                    padding: 0 3px;
-                }
-            </style>
-        </head>
+        <head>{benchmark_css}</head>
         <body>
             <div class="benchmark-wrap">
                 <table class="benchmark-table">
                     <thead>
                         <tr>
-                            <th style="text-align:left;">MODEL</th>
+                            <th>MODEL</th>
                             {header_html}
                         </tr>
                     </thead>
@@ -1615,7 +1599,6 @@ elif page == "Model Analytics":
                     </tbody>
                 </table>
             </div>
-
             <div class="benchmark-note">
                 ✦ Random Forest leads in accuracy, precision, F1-score
                 and ROC-AUC. Logistic Regression achieves the highest recall.
@@ -1625,12 +1608,10 @@ elif page == "Model Analytics":
         </html>
         """
 
-        # Render the complete HTML document in an isolated component.
-        # Include CSS inside the component because parent Streamlit CSS
-        # does not automatically cascade into its iframe.
+        # Render the benchmark in an isolated iframe with its own CSS.
         components.html(
             table_html,
-            height=220,
+            height=245,
             scrolling=True
         )
 
