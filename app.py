@@ -1,55 +1,69 @@
+
 import streamlit as st
 import pandas as pd
 import joblib
 import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 
-# =====================================================
+# =========================================================
 # PAGE CONFIGURATION
-# =====================================================
+# =========================================================
 
 st.set_page_config(
-    page_title="E-Commerce Intelligence",
+    page_title="NEXUS | E-Commerce Intelligence",
     page_icon="◈",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# =====================================================
+# =========================================================
 # DESIGN SYSTEM
-# =====================================================
+# =========================================================
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 :root {
-    --bg: #080E1B;
-    --surface: #101B2D;
-    --surface2: #14243A;
-    --border: #233751;
-    --blue: #4388FF;
-    --cyan: #28C5D7;
-    --green: #34D399;
-    --text: #F1F5F9;
-    --muted: #8FA2BB;
+    --bg: #080D18;
+    --surface: #101827;
+    --surface2: #131F32;
+    --border: rgba(137,166,205,.15);
+    --blue: #568BFF;
+    --cyan: #35D5DF;
+    --green: #42D6A4;
+    --purple: #A78BFA;
+    --text: #F1F5FC;
+    --muted: #8192AB;
 }
 
 .stApp {
     background:
-        radial-gradient(ellipse at 75% 0%, #122847 0%, transparent 38%),
+        radial-gradient(ellipse at 15% -10%, rgba(46,104,194,.17), transparent 35%),
+        radial-gradient(ellipse at 95% 15%, rgba(36,178,190,.09), transparent 30%),
         var(--bg);
-    color: var(--text);
     font-family: 'DM Sans', sans-serif;
+    color: var(--text);
 }
 
 .block-container {
-    max-width: 1450px;
-    padding: 2.2rem 3rem 3rem;
+    max-width: 1500px;
+    padding: 2rem 3rem 3rem;
+}
+
+#MainMenu, footer {visibility:hidden;}
+
+header[data-testid="stHeader"] {
+    background: transparent;
 }
 
 [data-testid="stSidebar"] {
-    background: #0D1728;
-    border-right: 1px solid var(--border);
+    background: #0B1321;
+    border-right: 1px solid rgba(137,166,205,.13);
+}
+
+[data-testid="stSidebar"] > div:first-child {
+    padding: 1.6rem 1rem;
 }
 
 h1, h2, h3 {
@@ -58,755 +72,989 @@ h1, h2, h3 {
 }
 
 p, label {
-    color: #CBD5E1;
+    color: #C0CCDC;
 }
 
-#MainMenu, footer {
-    visibility: hidden;
+div[data-testid="stRadio"] label {
+    color: #B7C5D8;
 }
 
-header[data-testid="stHeader"] {
-    background: transparent;
+.brand {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding: 7px 4px 20px;
+}
+
+.brand-icon {
+    width:42px;
+    height:42px;
+    border-radius:13px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,#397EFF,#27CBD4);
+    color:white;
+    font-size:23px;
+    box-shadow:0 5px 25px rgba(55,135,255,.25);
+}
+
+.brand-name {
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:19px;
+    color:#F5F8FF;
+}
+
+.brand-sub {
+    color:#71849E;
+    font-size:9px;
+    letter-spacing:2px;
+    margin-top:2px;
+}
+
+.sidebar-status {
+    border:1px solid var(--border);
+    background:linear-gradient(135deg,#14243A,#101C2C);
+    border-radius:13px;
+    padding:15px;
+    margin-top:20px;
+}
+
+.sidebar-status-title {
+    color:#42D6A4;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:1px;
+}
+
+.sidebar-status-text {
+    color:#8EA2BC;
+    font-size:11px;
+    margin-top:8px;
+    line-height:1.8;
 }
 
 .hero {
-    background: linear-gradient(115deg, #142A49, #123B53 55%, #123448);
-    border: 1px solid #28516E;
-    border-radius: 22px;
-    padding: 34px 36px;
-    margin-bottom: 28px;
-    box-shadow: 0 15px 45px rgba(0,0,0,.2);
+    position:relative;
+    overflow:hidden;
+    padding:34px 38px;
+    border-radius:22px;
+    border:1px solid rgba(105,169,239,.24);
+    background:
+        radial-gradient(circle at 85% 15%,rgba(52,194,215,.19),transparent 30%),
+        linear-gradient(115deg,#142A49,#12324A 58%,#10283A);
+    box-shadow:0 18px 55px rgba(0,0,0,.22);
+    margin-bottom:27px;
 }
 
-.hero h1 {
-    font-size: 35px !important;
-    font-weight: 700 !important;
-    margin-bottom: 10px !important;
-}
-
-.hero p {
-    color: #BCD1E6;
-    font-size: 15px;
-    max-width: 720px;
-    line-height: 1.7;
+.hero:after {
+    content:"◈";
+    position:absolute;
+    right:45px;
+    top:-37px;
+    font-size:185px;
+    color:rgba(102,175,255,.08);
 }
 
 .eyebrow {
-    color: #61C7F0;
-    letter-spacing: 2.5px;
-    font-size: 11px;
-    font-weight: 800;
-    margin-bottom: 12px;
+    font-size:10px;
+    color:#69C9E9;
+    letter-spacing:2.7px;
+    font-weight:800;
+    margin-bottom:13px;
 }
 
-.section-heading {
-    font-size: 21px;
-    font-weight: 700;
-    margin: 28px 0 16px;
-    color: #F1F5F9;
-    font-family: 'Space Grotesk', sans-serif;
+.hero-title {
+    font-family:'Space Grotesk',sans-serif;
+    font-size:34px;
+    line-height:1.2;
+    font-weight:700;
+    color:#F4F8FF;
+    max-width:780px;
 }
 
-.kpi {
-    background: linear-gradient(145deg, #14243A, #101B2D);
-    border: 1px solid #263E5B;
-    border-radius: 17px;
-    padding: 21px;
-    min-height: 137px;
+.hero-description {
+    font-size:14px;
+    color:#B4C8DF;
+    line-height:1.7;
+    margin-top:12px;
+    max-width:690px;
+}
+
+.hero-tag {
+    display:inline-block;
+    margin-top:19px;
+    padding:7px 12px;
+    border-radius:30px;
+    border:1px solid rgba(111,202,230,.28);
+    color:#91D8EB;
+    background:rgba(30,128,165,.12);
+    font-size:10px;
+    letter-spacing:1px;
+    font-weight:700;
+}
+
+.section-row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin:28px 0 15px;
+}
+
+.section-title {
+    font-family:'Space Grotesk',sans-serif;
+    font-size:19px;
+    font-weight:700;
+    color:#EDF3FC;
+}
+
+.section-caption {
+    color:#7489A4;
+    font-size:11px;
+}
+
+.kpi-card {
+    position:relative;
+    overflow:hidden;
+    background:linear-gradient(145deg,#142137,#101827);
+    border:1px solid rgba(137,166,205,.17);
+    border-radius:17px;
+    padding:19px;
+    min-height:145px;
+    box-shadow:0 10px 30px rgba(0,0,0,.12);
+}
+
+.kpi-card:after {
+    content:"";
+    position:absolute;
+    right:-35px;
+    top:-40px;
+    width:100px;
+    height:100px;
+    border-radius:50%;
+    background:rgba(73,135,255,.08);
+    filter:blur(15px);
+}
+
+.kpi-top {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
 }
 
 .kpi-icon {
-    font-size: 21px;
-    margin-bottom: 12px;
+    width:35px;
+    height:35px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:11px;
+    background:rgba(74,137,255,.14);
+    color:#75A9FF;
+    font-size:17px;
 }
 
 .kpi-label {
-    color: #91A5BF;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: .8px;
+    color:#8FA2BC;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:1.1px;
+    margin-top:15px;
 }
 
 .kpi-value {
-    color: #F8FAFC;
-    font-size: 26px;
-    font-weight: 800;
-    margin-top: 5px;
-    font-family: 'Space Grotesk', sans-serif;
+    color:#F3F7FD;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:27px;
+    font-weight:700;
+    margin-top:3px;
 }
 
-.kpi-sub {
-    color: #5BC5E9;
-    font-size: 11px;
-    margin-top: 5px;
+.kpi-note {
+    color:#55C9D5;
+    font-size:10px;
+    margin-top:4px;
 }
 
 .panel {
-    background: linear-gradient(145deg, #111E31, #0F1A2B);
-    border: 1px solid #253B56;
-    border-radius: 18px;
-    padding: 20px;
-    margin-bottom: 18px;
+    background:linear-gradient(145deg,rgba(20,32,51,.96),rgba(14,24,39,.98));
+    border:1px solid rgba(137,166,205,.15);
+    border-radius:18px;
+    padding:20px 21px 12px;
+    box-shadow:0 12px 32px rgba(0,0,0,.13);
+    margin-bottom:17px;
 }
 
-.panel-title {
-    font-family: 'Space Grotesk', sans-serif;
-    color: #EAF2FC;
-    font-size: 16px;
-    font-weight: 700;
+.panel-heading {
+    font-family:'Space Grotesk',sans-serif;
+    font-size:15px;
+    font-weight:700;
+    color:#EAF1FC;
 }
 
-.panel-sub {
-    color: #8196B0;
-    font-size: 12px;
-    margin-top: 5px;
+.panel-caption {
+    font-size:11px;
+    color:#8194AE;
+    margin-top:5px;
 }
 
-.result-card {
-    background: linear-gradient(120deg, #103D38, #123448);
-    border: 1px solid #278B78;
-    border-radius: 20px;
-    padding: 28px;
-    margin-top: 18px;
+.insight {
+    border:1px solid rgba(56,193,208,.22);
+    background:linear-gradient(110deg,rgba(25,100,124,.18),rgba(18,39,60,.65));
+    border-radius:16px;
+    padding:19px 22px;
+    margin:17px 0;
 }
 
-.result-card h2 {
-    color: #70E6BC !important;
-    font-size: 26px !important;
+.insight-label {
+    color:#52D1DC;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:1.6px;
+}
+
+.insight-text {
+    color:#D3DFED;
+    font-size:13px;
+    line-height:1.7;
+    margin-top:8px;
+}
+
+.result-positive {
+    background:linear-gradient(120deg,rgba(20,103,83,.35),rgba(17,49,61,.85));
+    border:1px solid rgba(66,214,164,.35);
+    border-radius:18px;
+    padding:24px;
 }
 
 .result-negative {
-    background: linear-gradient(120deg, #1B2A40, #17263A);
-    border: 1px solid #49617C;
-    border-radius: 20px;
-    padding: 28px;
-    margin-top: 18px;
-}
-
-.result-negative h2 {
-    color: #C4D9F5 !important;
-    font-size: 26px !important;
+    background:linear-gradient(120deg,rgba(36,63,96,.4),rgba(17,36,57,.85));
+    border:1px solid rgba(100,155,220,.3);
+    border-radius:18px;
+    padding:24px;
 }
 
 .result-label {
-    color: #65C9E7;
-    font-size: 11px;
-    letter-spacing: 2px;
-    font-weight: 800;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:1.7px;
+    color:#75CFE0;
+}
+
+.result-title {
+    font-family:'Space Grotesk',sans-serif;
+    font-size:25px;
+    font-weight:700;
+    margin-top:11px;
+    color:#F2F7FD;
+}
+
+.result-description {
+    font-size:12px;
+    color:#AFC2D7;
+    margin-top:8px;
+    line-height:1.6;
 }
 
 div.stButton > button,
 div.stFormSubmitButton > button {
-    background: linear-gradient(100deg, #347BFF, #16AFC7);
-    color: white;
-    border: none;
-    border-radius: 11px;
-    min-height: 47px;
-    font-weight: 700;
-    box-shadow: 0 5px 20px rgba(40,130,255,.2);
+    border:0;
+    border-radius:11px;
+    min-height:45px;
+    color:white;
+    font-weight:700;
+    background:linear-gradient(100deg,#397EFF,#24BFCB);
+    box-shadow:0 5px 22px rgba(50,125,255,.19);
+    transition:all .2s ease;
 }
 
 div.stButton > button:hover,
 div.stFormSubmitButton > button:hover {
-    background: linear-gradient(100deg, #5291FF, #28C5D7);
-    color: white;
-    border: none;
+    border:0;
+    color:white;
+    background:linear-gradient(100deg,#5794FF,#35D5DF);
+    box-shadow:0 7px 26px rgba(50,150,255,.28);
 }
 
 [data-testid="stMetric"] {
-    background: #14243A;
-    border: 1px solid #29415D;
-    border-radius: 14px;
-    padding: 16px;
+    background:#142238;
+    border:1px solid var(--border);
+    border-radius:13px;
+    padding:15px;
 }
 
 [data-testid="stMetricLabel"] {
-    color: #A5B7CE !important;
+    color:#9CB0C9 !important;
 }
 
 [data-testid="stMetricValue"] {
-    color: #F8FAFC !important;
+    color:#F3F7FD !important;
 }
 
 div[data-baseweb="select"] > div,
 div[data-baseweb="input"] > div {
-    background: #14243A;
-    border-color: #304661;
-    border-radius: 9px;
+    background:#142238;
+    border-color:#30445E;
+    border-radius:9px;
 }
 
 [data-testid="stExpander"] {
-    background: #111E31;
-    border: 1px solid #253B56;
-    border-radius: 12px;
+    background:#111E31;
+    border:1px solid var(--border);
+    border-radius:12px;
+}
+
+[data-testid="stProgressBar"] > div > div {
+    background:linear-gradient(90deg,#4388FF,#35D5DF);
 }
 
 hr {
-    border-color: #263B55;
+    border-color:rgba(137,166,205,.14);
 }
 
 .footer {
-    color: #71859E;
-    text-align: center;
-    font-size: 11px;
-    letter-spacing: 1px;
-    padding: 20px;
+    border-top:1px solid rgba(137,166,205,.12);
+    text-align:center;
+    color:#657A95;
+    font-size:10px;
+    letter-spacing:1.2px;
+    padding:24px 5px 5px;
+    margin-top:30px;
 }
+
+div[data-testid="stPlotlyChart"] {
+    border-radius:12px;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
-# =====================================================
+# =========================================================
 # MODEL LOADING
-# =====================================================
+# =========================================================
 
 @st.cache_resource
 def load_model():
     return joblib.load("models/random_forest_model.pkl")
 
+
 try:
     model = load_model()
 except Exception as error:
-    st.error("Unable to load the trained model.")
+    st.error("Unable to load the trained Random Forest model.")
     st.exception(error)
     st.stop()
 
-# =====================================================
-# PLOTLY THEME
-# =====================================================
 
-CHART_COLORS = {
-    "blue": "#4388FF",
-    "cyan": "#28C5D7",
+# =========================================================
+# CONSTANTS
+# =========================================================
+
+COLORS = {
+    "blue": "#568BFF",
+    "cyan": "#35D5DF",
+    "green": "#42D6A4",
     "purple": "#A78BFA",
-    "green": "#34D399",
-    "orange": "#F59E0B"
+    "orange": "#F5A65B",
+    "red": "#F47B86"
 }
 
-def chart_layout(fig, height=350):
+CHART_TEMPLATE = "plotly_dark"
+
+
+def apply_chart_style(fig, height=330):
     fig.update_layout(
-        template="plotly_dark",
+        template=CHART_TEMPLATE,
         height=height,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(
             family="DM Sans, sans-serif",
-            color="#B8C7DA",
-            size=12
+            color="#AFC0D5",
+            size=11
         ),
-        margin=dict(l=25, r=25, t=75, b=45),
+        margin=dict(l=15, r=20, t=48, b=35),
         hoverlabel=dict(
             bgcolor="#17263A",
-            bordercolor="#4388FF",
+            bordercolor="#568BFF",
             font=dict(color="#FFFFFF")
         ),
         legend=dict(
             bgcolor="rgba(0,0,0,0)",
-            font=dict(color="#CBD5E1")
+            font=dict(color="#C5D2E3", size=10)
         )
     )
+
+    fig.update_xaxes(
+        showgrid=False,
+        zeroline=False,
+        linecolor="rgba(137,166,205,.12)"
+    )
+
+    fig.update_yaxes(
+        showgrid=True,
+        gridcolor="rgba(137,166,205,.10)",
+        zeroline=False
+    )
+
     return fig
 
-# =====================================================
-# SIDEBAR NAVIGATION
-# =====================================================
 
-def navigate_to_prediction():
-    st.session_state["page"] = "Purchase Predictor"
+# =========================================================
+# REUSABLE COMPONENTS
+# =========================================================
 
-if "page" not in st.session_state:
-    st.session_state["page"] = "Dashboard"
+def render_hero(title, description, eyebrow, tag):
+    st.markdown(f"""
+    <div class="hero">
+        <div class="eyebrow">{eyebrow}</div>
+        <div class="hero-title">{title}</div>
+        <div class="hero-description">{description}</div>
+        <div class="hero-tag">{tag}</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+def render_section(title, caption=""):
+    st.markdown(f"""
+    <div class="section-row">
+        <div class="section-title">{title}</div>
+        <div class="section-caption">{caption}</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+def render_kpi(icon, label, value, note):
+    st.markdown(f"""
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <div class="kpi-icon">{icon}</div>
+        </div>
+        <div class="kpi-label">{label}</div>
+        <div class="kpi-value">{value}</div>
+        <div class="kpi-note">{note}</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+def render_panel_heading(title, caption):
+    st.markdown(f"""
+    <div style="padding:2px 2px 8px;">
+        <div class="panel-heading">{title}</div>
+        <div class="panel-caption">{caption}</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+def render_footer():
+    st.markdown("""
+    <div class="footer">
+        E-COMMERCE BEHAVIOUR INTELLIGENCE & PURCHASE PREDICTION
+        <br><br>
+        ADVANCED DATA SCIENCE PROJECT · POWERED BY MACHINE LEARNING
+    </div>
+    """, unsafe_allow_html=True)
+
+
+# =========================================================
+# SIDEBAR
+# =========================================================
 
 with st.sidebar:
 
     st.markdown("""
-    <div style="padding:5px 0 18px;">
-        <div style="font-size:27px;font-weight:800;color:#F1F5F9;">
-            ◈ E-COMMERCE
-        </div>
-        <div style="font-size:10px;letter-spacing:2px;color:#56BCEB;">
-            INTELLIGENCE PLATFORM
+    <div class="brand">
+        <div class="brand-icon">◈</div>
+        <div>
+            <div class="brand-name">NEXUS</div>
+            <div class="brand-sub">COMMERCE INTELLIGENCE</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
     st.divider()
-    st.caption("WORKSPACE")
+
+    st.markdown(
+        "<div style='color:#71849E;font-size:10px;"
+        "font-weight:800;letter-spacing:1.5px;"
+        "margin:12px 0;'>WORKSPACE</div>",
+        unsafe_allow_html=True
+    )
 
     page = st.radio(
         "Navigation",
-        ["Dashboard", "Purchase Predictor", "Model Analytics"],
-        key="page",
+        [
+            "Overview",
+            "Purchase Predictor",
+            "Model Analytics"
+        ],
+        key="navigation",
         label_visibility="collapsed"
     )
 
-    st.divider()
-    st.markdown("#### PROJECT STATUS")
-
     st.markdown("""
-    <div style="background:#14243A;padding:15px;border-radius:12px;border:1px solid #29415D;">
-        <div style="color:#34D399;font-size:12px;font-weight:700;">
-            ● MODEL ONLINE
-        </div>
-        <div style="color:#A0B3CA;font-size:11px;margin-top:8px;">
-            Random Forest Classifier
-        </div>
-        <div style="color:#A0B3CA;font-size:11px;">
-            20 Predictive Features
+    <div class="sidebar-status">
+        <div class="sidebar-status-title">● SYSTEM ONLINE</div>
+        <div class="sidebar-status-text">
+            Random Forest Classifier<br>
+            20 Predictive Features<br>
+            Trained Pipeline Loaded
         </div>
     </div>
     """, unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
-    st.caption("ADVANCED DATA SCIENCE PROJECT")
-    st.caption("Python · Scikit-learn · Streamlit")
 
-# =====================================================
-# REUSABLE UI COMPONENTS
-# =====================================================
-
-def hero(title, description, eyebrow):
-    st.markdown(f"""
-    <div class="hero">
-        <div class="eyebrow">{eyebrow}</div>
-        <h1>{title}</h1>
-        <p>{description}</p>
+    st.markdown("""
+    <div style="color:#667D98;font-size:10px;line-height:1.9;">
+        ADVANCED DATA SCIENCE PROJECT<br>
+        PYTHON · SCIKIT-LEARN · STREAMLIT
     </div>
     """, unsafe_allow_html=True)
 
 
-def kpi(icon, label, value, sub):
-    st.markdown(f"""
-    <div class="kpi">
-        <div class="kpi-icon">{icon}</div>
-        <div class="kpi-label">{label}</div>
-        <div class="kpi-value">{value}</div>
-        <div class="kpi-sub">{sub}</div>
-    </div>
-    """, unsafe_allow_html=True)
+# =========================================================
+# OVERVIEW DASHBOARD
+# =========================================================
 
+if page == "Overview":
 
-def panel_heading(title, subtitle):
-    st.markdown(f"""
-    <div class="panel">
-        <div class="panel-title">{title}</div>
-        <div class="panel-sub">{subtitle}</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-# =====================================================
-# DASHBOARD PAGE
-# =====================================================
-
-if page == "Dashboard":
-
-    hero(
-        "E-Commerce Behaviour Intelligence",
-        "Transform browsing-session data into behavioural insights "
-        "and intelligent purchase predictions.",
-        "DATA SCIENCE / PREDICTIVE ANALYTICS"
+    render_hero(
+        "Understand Behaviour. Predict Intent.",
+        "An intelligent analytics platform that transforms "
+        "e-commerce browsing sessions into actionable behavioural "
+        "insights and purchase predictions.",
+        "ECOMMERCE ANALYTICS / 01",
+        "LIVE PREDICTIVE INTELLIGENCE"
     )
 
-    st.markdown(
-        '<div class="section-heading">Platform Overview</div>',
-        unsafe_allow_html=True
+    render_section(
+        "Platform Overview",
+        "Dataset and model snapshot"
     )
 
-    a, b, c, d = st.columns(4)
+    columns = st.columns(4)
 
-    with a:
-        kpi("◉", "TOTAL SESSIONS", "12,330", "Dataset observations")
+    kpis = [
+        ("◉", "TOTAL SESSIONS", "12,330", "Dataset observations"),
+        ("▦", "MODEL FEATURES", "20", "Predictive variables"),
+        ("◈", "SELECTED MODEL", "Random Forest", "Final classifier"),
+        ("↗", "TEST ACCURACY", "71.78%", "Held-out test set")
+    ]
 
-    with b:
-        kpi("▦", "INPUT FEATURES", "20", "Predictive variables")
+    for col, values in zip(columns, kpis):
+        with col:
+            render_kpi(*values)
 
-    with c:
-        kpi("◈", "SELECTED MODEL", "Random Forest", "Final classifier")
-
-    with d:
-        kpi("↗", "TEST ACCURACY", "71.78%", "Held-out test set")
-
-    # -------------------------------------------------
-    # BEHAVIOURAL SEGMENTATION
-    # -------------------------------------------------
-
-    st.markdown(
-        '<div class="section-heading">Behavioural Intelligence</div>',
-        unsafe_allow_html=True
+    render_section(
+        "Behavioural Intelligence",
+        "Insights discovered through unsupervised learning"
     )
 
-    left, right = st.columns(2)
+    left, right = st.columns([1, 1])
+
+    # -----------------------------------------------------
+    # CLUSTER DISTRIBUTION
+    # -----------------------------------------------------
 
     with left:
 
-        panel_heading(
-            "◈ Session Segmentation",
-            "Distribution of sessions identified through K-Means"
-        )
+        with st.container(border=True):
 
-        cluster_fig = go.Figure()
-
-        cluster_fig.add_trace(go.Bar(
-            y=["Lower Engagement", "Higher Engagement"],
-            x=[10810, 1520],
-            orientation="h",
-            marker=dict(
-                color=[
-                    CHART_COLORS["blue"],
-                    CHART_COLORS["cyan"]
-                ],
-                line=dict(width=0)
-            ),
-            text=["10,810", "1,520"],
-            textposition="outside",
-            textfont=dict(color="#E2E8F0", size=13),
-            hovertemplate=(
-                "<b>%{y}</b><br>"
-                "Sessions: %{x:,}<extra></extra>"
+            render_panel_heading(
+                "Session Segmentation",
+                "Distribution of browsing sessions across two clusters"
             )
-        ))
 
-        cluster_fig.update_layout(
-            title=dict(
-                text="Behavioural Segment Distribution",
-                font=dict(size=16, color="#F1F5F9")
-            ),
-            xaxis=dict(
-                title="Number of Sessions",
-                showgrid=True,
-                gridcolor="#263B55",
-                zeroline=False
-            ),
-            yaxis=dict(
-                title="",
-                autorange="reversed"
-            ),
-            showlegend=False
-        )
+            fig = go.Figure()
 
-        chart_layout(cluster_fig, 350)
+            fig.add_trace(go.Pie(
+                labels=["Lower Engagement", "Higher Engagement"],
+                values=[10810, 1520],
+                hole=0.73,
+                sort=False,
+                marker=dict(
+                    colors=[COLORS["blue"], COLORS["cyan"]],
+                    line=dict(color="#101827", width=5)
+                ),
+                textinfo="none",
+                hovertemplate=(
+                    "<b>%{label}</b><br>"
+                    "Sessions: %{value:,}<br>"
+                    "Share: %{percent}<extra></extra>"
+                )
+            ))
 
-        st.plotly_chart(
-            cluster_fig,
-            use_container_width=True
-        )
+            fig.add_annotation(
+                text="<b>12.3K</b><br><span style='font-size:10px'>SESSIONS</span>",
+                x=0.5,
+                y=0.5,
+                showarrow=False,
+                font=dict(size=20, color="#F2F6FC")
+            )
+
+            apply_chart_style(fig, 290)
+
+            fig.update_layout(
+                showlegend=True,
+                legend=dict(
+                    orientation="h",
+                    y=-0.08,
+                    x=0.5,
+                    xanchor="center",
+                    font=dict(size=10)
+                ),
+                margin=dict(l=5, r=5, t=5, b=40)
+            )
+
+            st.plotly_chart(
+                fig,
+                use_container_width=True,
+                config={"displayModeBar": False}
+            )
+
+            st.caption(
+                "87.67% of sessions belong to Cluster 0; "
+                "12.33% belong to Cluster 1."
+            )
+
+    # -----------------------------------------------------
+    # PURCHASE RATE
+    # -----------------------------------------------------
 
     with right:
 
-        panel_heading(
-            "◈ Purchase Conversion",
-            "Observed purchase rates across behavioural groups"
-        )
+        with st.container(border=True):
 
-        conversion_fig = go.Figure()
-
-        conversion_fig.add_trace(go.Bar(
-            x=["Cluster 0", "Cluster 1"],
-            y=[13.57, 29.01],
-            marker=dict(
-                color=[
-                    CHART_COLORS["blue"],
-                    CHART_COLORS["cyan"]
-                ],
-                line=dict(width=0)
-            ),
-            text=["13.57%", "29.01%"],
-            textposition="outside",
-            textfont=dict(color="#E2E8F0", size=14),
-            hovertemplate=(
-                "<b>%{x}</b><br>"
-                "Purchase Rate: %{y:.2f}%<extra></extra>"
+            render_panel_heading(
+                "Purchase Conversion",
+                "Purchase rate across behavioural segments"
             )
-        ))
 
-        conversion_fig.update_layout(
-            title=dict(
-                text="Purchase Rate Across Clusters",
-                font=dict(size=16, color="#F1F5F9")
-            ),
-            yaxis=dict(
-                title="Purchase Rate (%)",
-                range=[0, 36],
-                showgrid=True,
-                gridcolor="#263B55",
-                zeroline=False
-            ),
-            xaxis=dict(title="Behavioural Cluster"),
-            showlegend=False
-        )
+            fig = go.Figure()
 
-        chart_layout(conversion_fig, 350)
+            fig.add_trace(go.Bar(
+                x=["Cluster 0", "Cluster 1"],
+                y=[13.57, 29.01],
+                marker=dict(
+                    color=[COLORS["blue"], COLORS["cyan"]],
+                    line=dict(width=0),
+                    cornerradius=8
+                ),
+                text=["13.57%", "29.01%"],
+                textposition="outside",
+                textfont=dict(color="#E9F2FC", size=14),
+                hovertemplate=(
+                    "<b>%{x}</b><br>"
+                    "Purchase rate: %{y:.2f}%<extra></extra>"
+                )
+            ))
 
-        st.plotly_chart(
-            conversion_fig,
-            use_container_width=True
-        )
+            apply_chart_style(fig, 290)
 
-    # -------------------------------------------------
-    # MODEL COMPARISON
-    # -------------------------------------------------
-
-    st.markdown(
-        '<div class="section-heading">Predictive Performance</div>',
-        unsafe_allow_html=True
-    )
-
-    panel_heading(
-        "◈ Machine Learning Model Comparison",
-        "Stratified 5-Fold Cross-Validation Results"
-    )
-
-    models = [
-        "Logistic Regression",
-        "Decision Tree",
-        "Random Forest"
-    ]
-
-    metrics = {
-        "Accuracy": [0.6468, 0.6316, 0.7256],
-        "Precision": [0.2694, 0.2575, 0.3146],
-        "Recall": [0.7496, 0.7287, 0.6553],
-        "F1-Score": [0.3964, 0.3798, 0.4250],
-        "ROC-AUC": [0.7526, 0.7239, 0.7825]
-    }
-
-    metric_colors = {
-        "Accuracy": CHART_COLORS["blue"],
-        "Precision": CHART_COLORS["purple"],
-        "Recall": CHART_COLORS["orange"],
-        "F1-Score": CHART_COLORS["cyan"],
-        "ROC-AUC": CHART_COLORS["green"]
-    }
-
-    model_fig = go.Figure()
-
-    for metric, values in metrics.items():
-
-        model_fig.add_trace(go.Bar(
-            name=metric,
-            x=models,
-            y=values,
-            marker_color=metric_colors[metric],
-            text=[f"{v:.3f}" for v in values],
-            textposition="outside",
-            textfont=dict(size=10),
-            hovertemplate=(
-                "<b>%{x}</b><br>" +
-                metric + ": %{y:.4f}<extra></extra>"
+            fig.update_layout(
+                showlegend=False,
+                yaxis=dict(
+                    title="Purchase Rate (%)",
+                    range=[0, 36],
+                    ticksuffix="%",
+                    dtick=10
+                ),
+                xaxis=dict(title="")
             )
-        ))
 
-    model_fig.update_layout(
-        barmode="group",
-        title=dict(
-            text="Five-Fold Cross-Validation Performance",
-            font=dict(size=18, color="#F1F5F9")
-        ),
-        yaxis=dict(
-            title="Metric Score",
-            range=[0, 1.12],
-            showgrid=True,
-            gridcolor="#263B55",
-            zeroline=False
-        ),
-        xaxis=dict(title="Classification Models"),
-        legend=dict(
-            orientation="h",
-            yanchor="bottom",
-            y=1.02,
-            xanchor="center",
-            x=0.5
-        ),
-        hovermode="x unified"
-    )
+            st.plotly_chart(
+                fig,
+                use_container_width=True,
+                config={"displayModeBar": False}
+            )
 
-    chart_layout(model_fig, 460)
-
-    st.plotly_chart(
-        model_fig,
-        use_container_width=True
-    )
+            st.caption(
+                "Cluster 1 has a higher observed purchase rate "
+                "than Cluster 0."
+            )
 
     st.markdown("""
-    <div class="panel">
-        <div class="panel-title">KEY BUSINESS INSIGHT</div>
-        <p style="color:#B9C9DC;margin-top:12px;">
-        Higher-engagement sessions demonstrated a 29.01% purchase rate,
-        compared with 13.57% for lower-engagement sessions.
-        This is an observed association, not evidence of causation.
-        </p>
+    <div class="insight">
+        <div class="insight-label">✦ KEY BUSINESS INSIGHT</div>
+        <div class="insight-text">
+            Higher-engagement sessions recorded a 29.01% purchase rate,
+            compared with 13.57% for lower-engagement sessions.
+            This indicates an association between browsing engagement
+            and purchase behaviour, not causation.
+        </div>
     </div>
     """, unsafe_allow_html=True)
 
-    st.button(
-        "Launch Purchase Predictor  →",
-        on_click=navigate_to_prediction,
-        use_container_width=True
+    # -----------------------------------------------------
+    # MODEL PERFORMANCE
+    # -----------------------------------------------------
+
+    render_section(
+        "Predictive Performance",
+        "Five-fold cross-validation comparison"
     )
 
-# =====================================================
-# PURCHASE PREDICTOR PAGE
-# =====================================================
+    with st.container(border=True):
+
+        render_panel_heading(
+            "Model Benchmark",
+            "Compare the performance of all three classification models"
+        )
+
+        model_names = [
+            "Logistic Regression",
+            "Decision Tree",
+            "Random Forest"
+        ]
+
+        metric_values = {
+            "Accuracy": [0.6468, 0.6316, 0.7256],
+            "Precision": [0.2694, 0.2575, 0.3146],
+            "Recall": [0.7496, 0.7287, 0.6553],
+            "F1-Score": [0.3964, 0.3798, 0.4250],
+            "ROC-AUC": [0.7526, 0.7239, 0.7825]
+        }
+
+        metric_palette = [
+            COLORS["blue"],
+            COLORS["purple"],
+            COLORS["orange"],
+            COLORS["cyan"],
+            COLORS["green"]
+        ]
+
+        fig = go.Figure()
+
+        for (metric, values), color in zip(
+            metric_values.items(),
+            metric_palette
+        ):
+
+            fig.add_trace(go.Bar(
+                name=metric,
+                x=model_names,
+                y=values,
+                marker_color=color,
+                hovertemplate=(
+                    "<b>%{x}</b><br>" +
+                    metric + ": %{y:.4f}<extra></extra>"
+                )
+            ))
+
+        fig.update_layout(
+            barmode="group",
+            yaxis=dict(
+                title="Metric Score",
+                range=[0, 0.9],
+                dtick=0.2
+            ),
+            xaxis=dict(title=""),
+            legend=dict(
+                orientation="h",
+                y=1.15,
+                x=0.5,
+                xanchor="center"
+            ),
+            hovermode="x unified"
+        )
+
+        apply_chart_style(fig, 390)
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True,
+            config={"displayModeBar": False}
+        )
+
+    st.markdown("""
+    <div class="insight">
+        <div class="insight-label">MODEL HIGHLIGHT</div>
+        <div class="insight-text">
+            Random Forest achieved the strongest cross-validation
+            F1-score (0.4250) and ROC-AUC (0.7825) among the evaluated
+            models. Logistic Regression achieved higher recall (0.7496).
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    if st.button(
+        "Open Purchase Predictor  →",
+        use_container_width=True
+    ):
+        st.session_state["navigation"] = "Purchase Predictor"
+        st.rerun()
+
+
+# =========================================================
+# PURCHASE PREDICTOR
+# =========================================================
 
 elif page == "Purchase Predictor":
 
-    hero(
+    render_hero(
         "Purchase Intention Predictor",
-        "Configure a browsing session and let the trained model "
-        "estimate its purchase probability.",
-        "MACHINE LEARNING / LIVE INFERENCE"
+        "Configure a browsing session and estimate its likelihood "
+        "of resulting in a purchase using the trained Random Forest model.",
+        "PREDICTIVE WORKSPACE / 02",
+        "RANDOM FOREST INFERENCE"
     )
 
-    st.markdown(
-        '<div class="section-heading">Session Configuration</div>',
-        unsafe_allow_html=True
+    render_section(
+        "Configure Session",
+        "Enter the browsing behaviour details"
     )
 
     with st.form("prediction_form"):
 
-        st.markdown("#### 01 — Administrative Activity")
+        left, right = st.columns(2)
 
-        c1, c2 = st.columns(2)
+        with left:
 
-        with c1:
-            administrative = st.number_input(
-                "Administrative Pages",
-                min_value=0,
-                value=3
-            )
+            with st.container(border=True):
 
-        with c2:
-            administrative_duration = st.number_input(
-                "Administrative Duration (seconds)",
-                min_value=0.0,
-                value=100.0
-            )
+                render_panel_heading(
+                    "01 · Page Activity",
+                    "Browsing frequency and time spent"
+                )
 
-        st.divider()
-        st.markdown("#### 02 — Informational Activity")
+                administrative = st.number_input(
+                    "Administrative Pages",
+                    min_value=0,
+                    value=3
+                )
 
-        c1, c2 = st.columns(2)
+                administrative_duration = st.number_input(
+                    "Administrative Duration (seconds)",
+                    min_value=0.0,
+                    value=100.0
+                )
 
-        with c1:
-            informational = st.number_input(
-                "Informational Pages",
-                min_value=0,
-                value=1
-            )
+                informational = st.number_input(
+                    "Informational Pages",
+                    min_value=0,
+                    value=1
+                )
 
-        with c2:
-            informational_duration = st.number_input(
-                "Informational Duration (seconds)",
-                min_value=0.0,
-                value=50.0
-            )
+                informational_duration = st.number_input(
+                    "Informational Duration (seconds)",
+                    min_value=0.0,
+                    value=50.0
+                )
 
-        st.divider()
-        st.markdown("#### 03 — Product Activity")
+                product_related = st.number_input(
+                    "Product-Related Pages",
+                    min_value=0,
+                    value=30
+                )
 
-        c1, c2 = st.columns(2)
+                product_related_duration = st.number_input(
+                    "Product-Related Duration (seconds)",
+                    min_value=0.0,
+                    value=1200.0
+                )
 
-        with c1:
-            product_related = st.number_input(
-                "Product-Related Pages",
-                min_value=0,
-                value=30
-            )
+            with st.container(border=True):
 
-        with c2:
-            product_related_duration = st.number_input(
-                "Product-Related Duration (seconds)",
-                min_value=0.0,
-                value=1200.0
-            )
+                render_panel_heading(
+                    "02 · Browsing Behaviour",
+                    "Session quality and navigation indicators"
+                )
 
-        st.divider()
-        st.markdown("#### 04 — Browsing Behaviour")
+                bounce_rates = st.number_input(
+                    "Bounce Rate",
+                    min_value=0.0,
+                    max_value=1.0,
+                    value=0.01,
+                    format="%.3f"
+                )
 
-        c1, c2 = st.columns(2)
+                exit_rates = st.number_input(
+                    "Exit Rate",
+                    min_value=0.0,
+                    max_value=1.0,
+                    value=0.02,
+                    format="%.3f"
+                )
 
-        with c1:
-            bounce_rates = st.number_input(
-                "Bounce Rate",
-                min_value=0.0,
-                max_value=1.0,
-                value=0.01,
-                format="%.3f"
-            )
+                special_day = st.slider(
+                    "Special Day",
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.1
+                )
 
-        with c2:
-            exit_rates = st.number_input(
-                "Exit Rate",
-                min_value=0.0,
-                max_value=1.0,
-                value=0.02,
-                format="%.3f"
-            )
+        with right:
 
-        special_day = st.slider(
-            "Special Day",
-            0.0, 1.0, 0.0, 0.1
-        )
+            with st.container(border=True):
 
-        st.divider()
-        st.markdown("#### 05 — Visitor Information")
+                render_panel_heading(
+                    "03 · Visitor Profile",
+                    "Visitor classification and session timing"
+                )
 
-        c1, c2 = st.columns(2)
+                month = st.selectbox(
+                    "Month",
+                    [
+                        "Feb", "Mar", "May", "June", "Jul",
+                        "Aug", "Sep", "Oct", "Nov", "Dec"
+                    ]
+                )
 
-        with c1:
+                visitor_type = st.selectbox(
+                    "Visitor Type",
+                    [
+                        "Returning_Visitor",
+                        "New_Visitor",
+                        "Other"
+                    ]
+                )
 
-            month = st.selectbox(
-                "Month",
-                [
-                    "Feb", "Mar", "May", "June", "Jul",
-                    "Aug", "Sep", "Oct", "Nov", "Dec"
-                ]
-            )
+                weekend = st.selectbox(
+                    "Weekend",
+                    [False, True],
+                    format_func=lambda x: "Yes" if x else "No"
+                )
 
-            visitor_type = st.selectbox(
-                "Visitor Type",
-                [
-                    "Returning_Visitor",
-                    "New_Visitor",
-                    "Other"
-                ]
-            )
+            with st.container(border=True):
 
-            weekend = st.selectbox(
-                "Weekend",
-                [False, True],
-                format_func=lambda x: "Yes" if x else "No"
-            )
+                render_panel_heading(
+                    "04 · Technical Context",
+                    "Device, browser and traffic information"
+                )
 
-        with c2:
+                operating_systems = st.selectbox(
+                    "Operating System",
+                    list(range(1, 9))
+                )
 
-            operating_systems = st.selectbox(
-                "Operating System",
-                list(range(1, 9))
-            )
+                browser = st.selectbox(
+                    "Browser",
+                    list(range(1, 14))
+                )
 
-            browser = st.selectbox(
-                "Browser",
-                list(range(1, 14))
-            )
+                region = st.selectbox(
+                    "Region",
+                    list(range(1, 10))
+                )
 
-            region = st.selectbox(
-                "Region",
-                list(range(1, 10))
-            )
+                traffic_type = st.selectbox(
+                    "Traffic Type",
+                    list(range(1, 21))
+                )
 
-            traffic_type = st.selectbox(
-                "Traffic Type",
-                list(range(1, 21))
-            )
+        st.markdown("<br>", unsafe_allow_html=True)
 
         submitted = st.form_submit_button(
-            "✦ Generate Prediction",
+            "✦  Generate Purchase Prediction",
             use_container_width=True
         )
 
-    # -------------------------------------------------
-    # PREDICTION LOGIC
-    # -------------------------------------------------
+    # -----------------------------------------------------
+    # PREDICTION
+    # -----------------------------------------------------
 
     if submitted:
 
@@ -852,29 +1100,32 @@ elif page == "Purchase Predictor":
         }])
 
         try:
+
             prediction = model.predict(input_data)[0]
             probabilities = model.predict_proba(input_data)[0]
             probability = float(probabilities[1])
 
             st.divider()
 
-            st.markdown(
-                '<div class="section-heading">Prediction Analysis</div>',
-                unsafe_allow_html=True
+            render_section(
+                "Prediction Results",
+                "Model inference completed"
             )
 
-            left, right = st.columns([1.4, 1])
+            left, right = st.columns([1.3, 0.9])
 
             with left:
 
                 if prediction == 1:
 
                     st.markdown("""
-                    <div class="result-card">
+                    <div class="result-positive">
                         <div class="result-label">PREDICTION OUTCOME</div>
-                        <h2>✦ Purchase Predicted</h2>
-                        <p>The model classified this session
-                        as a potential purchasing session.</p>
+                        <div class="result-title">✦ Purchase Predicted</div>
+                        <div class="result-description">
+                            The model classified this session as a
+                            potential purchasing session.
+                        </div>
                     </div>
                     """, unsafe_allow_html=True)
 
@@ -883,69 +1134,105 @@ elif page == "Purchase Predictor":
                     st.markdown("""
                     <div class="result-negative">
                         <div class="result-label">PREDICTION OUTCOME</div>
-                        <h2>◈ No Purchase Predicted</h2>
-                        <p>The model classified this session
-                        as a non-purchasing session.</p>
+                        <div class="result-title">◈ No Purchase Predicted</div>
+                        <div class="result-description">
+                            The model classified this session as a
+                            non-purchasing session.
+                        </div>
                     </div>
                     """, unsafe_allow_html=True)
 
             with right:
 
-                st.markdown("""
-                <div class="panel">
-                    <div class="panel-title">Purchase Probability</div>
-                </div>
-                """, unsafe_allow_html=True)
+                with st.container(border=True):
 
-                st.metric(
-                    "Estimated Probability",
-                    f"{probability * 100:.2f}%"
-                )
+                    render_panel_heading(
+                        "Purchase Probability",
+                        "Estimated probability for this session"
+                    )
 
-                st.progress(probability)
+                    st.markdown(
+                        f"""
+                        <div style="
+                            font-family:'Space Grotesk',sans-serif;
+                            font-size:37px;
+                            font-weight:700;
+                            color:#F2F7FF;
+                            margin:15px 0 8px;">
+                            {probability * 100:.2f}%
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
 
-                st.caption(
-                    "Model-estimated probability, "
-                    "not a guarantee of an actual purchase."
-                )
+                    st.progress(probability)
 
-            with st.expander("View session feature details"):
+                    st.caption(
+                        "Estimated probability, not a guarantee "
+                        "of an actual purchase."
+                    )
+
+            with st.expander("View submitted session features"):
+
                 st.dataframe(
                     input_data,
                     use_container_width=True
                 )
 
         except Exception as error:
-            st.error("Prediction failed. Please check the input values.")
+
+            st.error("Prediction could not be generated.")
             st.exception(error)
 
-# =====================================================
-# MODEL ANALYTICS PAGE
-# =====================================================
+
+# =========================================================
+# MODEL ANALYTICS
+# =========================================================
 
 elif page == "Model Analytics":
 
-    hero(
-        "Model Performance & Analytics",
-        "Explore the predictive performance and evaluation "
-        "results of the machine learning models.",
-        "MODEL EVALUATION / PERFORMANCE"
+    render_hero(
+        "Model Performance & Insights",
+        "Explore classification performance, feature importance "
+        "and the evaluation results of the predictive models.",
+        "MODEL INTELLIGENCE / 03",
+        "EVALUATION & INTERPRETABILITY"
+    )
+
+    render_section(
+        "Performance Snapshot",
+        "Random Forest evaluation"
     )
 
     a, b, c = st.columns(3)
 
     with a:
-        st.metric("Test Accuracy", "71.78%")
+        render_kpi(
+            "↗",
+            "TEST ACCURACY",
+            "71.78%",
+            "Held-out test set"
+        )
 
     with b:
-        st.metric("CV F1-Score", "0.4250")
+        render_kpi(
+            "◈",
+            "CV F1-SCORE",
+            "0.4250",
+            "Five-fold validation"
+        )
 
     with c:
-        st.metric("CV ROC-AUC", "0.7825")
+        render_kpi(
+            "◎",
+            "CV ROC-AUC",
+            "0.7825",
+            "Five-fold validation"
+        )
 
-    st.markdown(
-        '<div class="section-heading">Model Comparison</div>',
-        unsafe_allow_html=True
+    render_section(
+        "Model Benchmark",
+        "Cross-validation comparison"
     )
 
     comparison = pd.DataFrame({
@@ -960,63 +1247,185 @@ elif page == "Model Analytics":
         "Random Forest"
     ])
 
-    st.dataframe(
-        comparison.style.format("{:.4f}"),
-        use_container_width=True
+    with st.container(border=True):
+
+        st.dataframe(
+            comparison.style.format("{:.4f}"),
+            use_container_width=True
+        )
+
+    # -----------------------------------------------------
+    # FEATURE IMPORTANCE
+    # -----------------------------------------------------
+
+    render_section(
+        "Feature Importance",
+        "Permutation importance · Mean decrease in F1-score"
     )
 
-    st.markdown(
-        '<div class="section-heading">Project Methodology</div>',
-        unsafe_allow_html=True
-    )
+    importance = pd.DataFrame({
+        "Feature": [
+            "ExitRates",
+            "Month",
+            "ProductRelated_Duration",
+            "TotalBrowsingDuration",
+            "BounceRates",
+            "VisitorType",
+            "AverageTimePerPage",
+            "ProductRelated",
+            "TrafficType",
+            "SpecialDay"
+        ],
+        "Importance": [
+            0.05182,
+            0.03720,
+            0.02165,
+            0.01564,
+            0.01519,
+            0.01253,
+            0.00730,
+            0.00552,
+            0.00410,
+            0.00376
+        ]
+    }).sort_values("Importance", ascending=True)
+
+    with st.container(border=True):
+
+        render_panel_heading(
+            "Top Predictive Features",
+            "Features ranked by their permutation importance"
+        )
+
+        fig = go.Figure()
+
+        fig.add_trace(go.Bar(
+            x=importance["Importance"],
+            y=importance["Feature"],
+            orientation="h",
+            marker=dict(
+                color=importance["Importance"],
+                colorscale=[
+                    [0, "#285D8F"],
+                    [0.5, "#397FE0"],
+                    [1, "#35D5DF"]
+                ],
+                line=dict(width=0)
+            ),
+            text=[
+                f"{v:.4f}" for v in importance["Importance"]
+            ],
+            textposition="outside",
+            hovertemplate=(
+                "<b>%{y}</b><br>"
+                "Importance: %{x:.5f}<extra></extra>"
+            )
+        ))
+
+        apply_chart_style(fig, 420)
+
+        fig.update_layout(
+            xaxis_title="Mean Decrease in F1-Score",
+            yaxis_title="",
+            margin=dict(l=20, r=65, t=15, b=45)
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True,
+            config={"displayModeBar": False}
+        )
 
     st.markdown("""
-    <div class="panel">
-        <div class="panel-title">01 · Data Preparation</div>
-        <p style="color:#9FB1C7;">
-        Data inspection, cleaning, missing-value handling,
-        feature engineering and preprocessing.
-        </p>
-        <hr>
-        <div class="panel-title">02 · Exploratory Analysis</div>
-        <p style="color:#9FB1C7;">
-        Behavioural patterns, statistical analysis,
-        feature relationships and visual exploration.
-        </p>
-        <hr>
-        <div class="panel-title">03 · Predictive Modelling</div>
-        <p style="color:#9FB1C7;">
-        Logistic Regression, Decision Tree,
-        Random Forest and cross-validation.
-        </p>
-        <hr>
-        <div class="panel-title">04 · Unsupervised Learning</div>
-        <p style="color:#9FB1C7;">
-        K-Means clustering and behavioural segmentation.
-        </p>
-        <hr>
-        <div class="panel-title">05 · Deployment</div>
-        <p style="color:#9FB1C7;">
-        Interactive predictions using the saved
-        preprocessing and classification pipeline.
-        </p>
+    <div class="insight">
+        <div class="insight-label">FEATURE IMPORTANCE INSIGHT</div>
+        <div class="insight-text">
+            ExitRates and Month were the strongest features in the
+            permutation importance analysis. Permutation importance
+            measures how model performance changes when a feature's
+            values are shuffled; it does not establish causation.
+        </div>
     </div>
     """, unsafe_allow_html=True)
 
-    st.info(
-        "Random Forest achieved the strongest overall "
-        "cross-validation F1-score and ROC-AUC. "
-        "Logistic Regression achieved higher recall."
+    # -----------------------------------------------------
+    # METHODOLOGY
+    # -----------------------------------------------------
+
+    render_section(
+        "Project Methodology",
+        "End-to-end data science lifecycle"
     )
 
-# =====================================================
-# FOOTER
-# =====================================================
+    methodology = [
+        (
+            "01",
+            "Data Preparation",
+            "Data inspection, cleaning, missing-value handling, "
+            "feature engineering and preprocessing."
+        ),
+        (
+            "02",
+            "Exploratory Data Analysis",
+            "Behavioural patterns, statistical analysis, "
+            "feature relationships and visual exploration."
+        ),
+        (
+            "03",
+            "Predictive Modelling",
+            "Logistic Regression, Decision Tree, Random Forest "
+            "and cross-validation."
+        ),
+        (
+            "04",
+            "Unsupervised Learning",
+            "K-Means clustering and behavioural segmentation."
+        ),
+        (
+            "05",
+            "Deployment",
+            "Interactive predictions using the saved "
+            "preprocessing and classification pipeline."
+        )
+    ]
 
-st.markdown("""
-<div class="footer">
-    E-COMMERCE BEHAVIOUR INTELLIGENCE & PURCHASE PREDICTION
-    <br><br>
-    ADVANCED DATA SCIENCE PROJECT · POWERED BY MACHINE LEARNING
-</div>
-""", unsafe_allow_html=True)
+    for number, title, description in methodology:
+
+        with st.container(border=True):
+
+            st.markdown(
+                f"""
+                <div style="display:flex;gap:15px;align-items:flex-start;">
+                    <div style="
+                        color:#5D9BFF;
+                        font-family:'Space Grotesk',sans-serif;
+                        font-size:19px;
+                        font-weight:700;">
+                        {number}
+                    </div>
+                    <div>
+                        <div style="
+                            color:#EDF3FC;
+                            font-weight:700;
+                            font-size:14px;">
+                            {title}
+                        </div>
+                        <div style="
+                            color:#91A5BF;
+                            font-size:12px;
+                            line-height:1.7;
+                            margin-top:5px;">
+                            {description}
+                        </div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
+
+# =========================================================
+# FOOTER
+# =========================================================
+
+render_footer()
