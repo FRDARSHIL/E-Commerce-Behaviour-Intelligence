@@ -2,6 +2,8 @@
 import streamlit as st
 import pandas as pd
 import joblib
+import html as html_lib
+import streamlit.components.v1 as components
 import plotly.graph_objects as go
 
 # =========================================================
@@ -409,14 +411,20 @@ hr {
 
 /* PREMIUM MODEL BENCHMARK TABLE */
 
+.benchmark-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 15px;
+    border: 1px solid rgba(137,166,205,.16);
+    background: #101B2B;
+}
+
 .benchmark-table {
     width: 100%;
+    min-width: 760px;
     border-collapse: separate;
     border-spacing: 0;
     font-family: 'DM Sans', sans-serif;
-    overflow: hidden;
-    border-radius: 13px;
-    border: 1px solid rgba(137,166,205,.16);
 }
 
 .benchmark-table th {
@@ -428,6 +436,7 @@ hr {
     letter-spacing: 1px;
     font-weight: 800;
     border-bottom: 1px solid rgba(105,207,227,.2);
+    white-space: nowrap;
 }
 
 .benchmark-table td {
@@ -437,6 +446,7 @@ hr {
     color: #C8D5E7;
     border-bottom: 1px solid rgba(137,166,205,.10);
     background: #101B2B;
+    white-space: nowrap;
 }
 
 .benchmark-table tr:nth-child(even) td {
@@ -495,6 +505,69 @@ hr {
     padding: 0 3px;
 }
 
+/* CUSTOM SUBMITTED SESSION TABLE */
+
+.session-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid rgba(137,166,205,.16);
+    border-radius: 13px;
+    background: #101B2B;
+}
+
+.session-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.session-table th {
+    background: #172943;
+    color: #69CFE3;
+    text-align: left;
+    padding: 13px 15px;
+    font-size: 10px;
+    letter-spacing: .8px;
+    white-space: nowrap;
+}
+
+.session-table td {
+    color: #E0E9F5;
+    padding: 13px 15px;
+    font-size: 12px;
+    border-top: 1px solid rgba(137,166,205,.10);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.session-table td:first-child {
+    color: #7FAFFF;
+    font-weight: 700;
+}
+
+@media (max-width: 900px) {
+    .block-container {
+        padding: 1.2rem 1rem 2rem;
+    }
+
+    .hero {
+        padding: 25px 22px;
+    }
+
+    .hero-title {
+        font-size: 27px;
+    }
+
+    .hero:after {
+        right: 5px;
+        font-size: 125px;
+    }
+
+    .section-title {
+        font-size: 17px;
+    }
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -531,7 +604,6 @@ COLORS = {
 
 
 def apply_chart_style(fig, height=330):
-
     fig.update_layout(
         template="plotly_dark",
         height=height,
@@ -574,10 +646,9 @@ def apply_chart_style(fig, height=330):
 # =========================================================
 
 def render_hero(title, description, eyebrow, tag):
-
     st.markdown(f"""
     <div class="hero">
-        <div class="eyebrow">{eyebrow}</div>
+        <div class="eyebrow">{title and eyebrow}</div>
         <div class="hero-title">{title}</div>
         <div class="hero-description">{description}</div>
         <div class="hero-tag">{tag}</div>
@@ -586,7 +657,6 @@ def render_hero(title, description, eyebrow, tag):
 
 
 def render_section(title, caption=""):
-
     st.markdown(f"""
     <div class="section-row">
         <div class="section-title">{title}</div>
@@ -596,7 +666,6 @@ def render_section(title, caption=""):
 
 
 def render_kpi(icon, label, value, note):
-
     st.markdown(f"""
     <div class="kpi-card">
         <div class="kpi-top">
@@ -610,7 +679,6 @@ def render_kpi(icon, label, value, note):
 
 
 def render_panel_heading(title, caption):
-
     st.markdown(f"""
     <div style="padding:2px 2px 8px;">
         <div class="panel-heading">{title}</div>
@@ -620,7 +688,6 @@ def render_panel_heading(title, caption):
 
 
 def render_footer():
-
     st.markdown("""
     <div class="footer">
         E-COMMERCE BEHAVIOUR INTELLIGENCE & PURCHASE PREDICTION
@@ -628,6 +695,51 @@ def render_footer():
         ADVANCED DATA SCIENCE PROJECT · POWERED BY MACHINE LEARNING
     </div>
     """, unsafe_allow_html=True)
+
+
+def render_session_table(data):
+    """Render submitted prediction features as a styled HTML table."""
+    if data is None or data.empty:
+        st.info("No session features to display.")
+        return
+
+    headers = "".join(
+        f"<th>{html_lib.escape(str(column).replace('_', ' '))}</th>"
+        for column in data.columns
+    )
+
+    body_rows = []
+    for row_number, (_, row) in enumerate(data.iterrows(), start=1):
+        cells = [f"<td>{row_number}</td>"]
+
+        for value in row:
+            if pd.isna(value):
+                display_value = "—"
+            elif isinstance(value, float):
+                display_value = f"{value:,.3f}"
+            else:
+                display_value = str(value)
+
+            cells.append(
+                f"<td>{html_lib.escape(display_value)}</td>"
+            )
+
+        body_rows.append("<tr>" + "".join(cells) + "</tr>")
+
+    table_html = f"""
+    <div class="session-table-wrap">
+        <table class="session-table">
+            <thead>
+                <tr><th>#</th>{headers}</tr>
+            </thead>
+            <tbody>
+                {''.join(body_rows)}
+            </tbody>
+        </table>
+    </div>
+    """
+
+    st.markdown(table_html, unsafe_allow_html=True)
 
 
 # =========================================================
@@ -1246,10 +1358,7 @@ elif page == "Purchase Predictor":
 
             with st.expander("View submitted session features"):
 
-                st.dataframe(
-                    input_data,
-                    use_container_width=True
-                )
+                render_session_table(input_data)
 
         except Exception as error:
 
@@ -1343,7 +1452,7 @@ elif page == "Model Analytics":
             row_class = "best-row" if is_best else ""
 
             display_name = (
-                model_name +
+                html_lib.escape(model_name) +
                 (
                     ' <span class="benchmark-tag">TOP MODEL</span>'
                     if is_best else ""
@@ -1359,16 +1468,16 @@ elif page == "Model Analytics":
 
                 value = row[metric]
 
-                # Random Forest leads on these four metrics.
-                # Logistic Regression leads on recall.
                 best_value = (
-                    is_best and
-                    metric in [
+                    (is_best and metric in [
                         "Accuracy",
                         "Precision",
                         "F1-Score",
                         "ROC-AUC"
-                    ]
+                    ])
+                    or
+                    (model_name == "Logistic Regression"
+                     and metric == "Recall")
                 )
 
                 value_class = (
@@ -1387,17 +1496,19 @@ elif page == "Model Analytics":
         )
 
         table_html = f"""
-        <table class="benchmark-table">
-            <thead>
-                <tr>
-                    <th style="text-align:left;">MODEL</th>
-                    {header_html}
-                </tr>
-            </thead>
-            <tbody>
-                {rows_html}
-            </tbody>
-        </table>
+        <div class="benchmark-wrap">
+            <table class="benchmark-table">
+                <thead>
+                    <tr>
+                        <th style="text-align:left;">MODEL</th>
+                        {header_html}
+                    </tr>
+                </thead>
+                <tbody>
+                    {rows_html}
+                </tbody>
+            </table>
+        </div>
 
         <div class="benchmark-note">
             ✦ Random Forest leads in accuracy, precision, F1-score
