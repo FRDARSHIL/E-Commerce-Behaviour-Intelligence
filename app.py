@@ -3,10 +3,9 @@ import streamlit as st
 import pandas as pd
 import joblib
 import plotly.graph_objects as go
-from plotly.subplots import make_subplots
 
 # =========================================================
-# PAGE CONFIGURATION
+# 1. PAGE CONFIGURATION
 # =========================================================
 
 st.set_page_config(
@@ -17,7 +16,7 @@ st.set_page_config(
 )
 
 # =========================================================
-# DESIGN SYSTEM
+# 2. DESIGN SYSTEM
 # =========================================================
 
 st.markdown("""
@@ -51,7 +50,9 @@ st.markdown("""
     padding: 2rem 3rem 3rem;
 }
 
-#MainMenu, footer {visibility:hidden;}
+#MainMenu, footer {
+    visibility: hidden;
+}
 
 header[data-testid="stHeader"] {
     background: transparent;
@@ -75,363 +76,341 @@ p, label {
     color: #C0CCDC;
 }
 
-div[data-testid="stRadio"] label {
-    color: #B7C5D8;
-}
-
 .brand {
-    display:flex;
-    align-items:center;
-    gap:12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
     padding: 7px 4px 20px;
 }
 
 .brand-icon {
-    width:42px;
-    height:42px;
-    border-radius:13px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    background:linear-gradient(135deg,#397EFF,#27CBD4);
-    color:white;
-    font-size:23px;
-    box-shadow:0 5px 25px rgba(55,135,255,.25);
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg,#397EFF,#27CBD4);
+    color: white;
+    font-size: 23px;
+    box-shadow: 0 5px 25px rgba(55,135,255,.25);
 }
 
 .brand-name {
-    font-family:'Space Grotesk',sans-serif;
-    font-weight:700;
-    font-size:19px;
-    color:#F5F8FF;
+    font-family: 'Space Grotesk',sans-serif;
+    font-weight: 700;
+    font-size: 19px;
+    color: #F5F8FF;
 }
 
 .brand-sub {
-    color:#71849E;
-    font-size:9px;
-    letter-spacing:2px;
-    margin-top:2px;
+    color: #71849E;
+    font-size: 9px;
+    letter-spacing: 2px;
+    margin-top: 2px;
 }
 
 .sidebar-status {
-    border:1px solid var(--border);
-    background:linear-gradient(135deg,#14243A,#101C2C);
-    border-radius:13px;
-    padding:15px;
-    margin-top:20px;
+    border: 1px solid var(--border);
+    background: linear-gradient(135deg,#14243A,#101C2C);
+    border-radius: 13px;
+    padding: 15px;
+    margin-top: 20px;
 }
 
 .sidebar-status-title {
-    color:#42D6A4;
-    font-size:11px;
-    font-weight:800;
-    letter-spacing:1px;
+    color: #42D6A4;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
 }
 
 .sidebar-status-text {
-    color:#8EA2BC;
-    font-size:11px;
-    margin-top:8px;
-    line-height:1.8;
+    color: #8EA2BC;
+    font-size: 11px;
+    margin-top: 8px;
+    line-height: 1.8;
 }
 
 .hero {
-    position:relative;
-    overflow:hidden;
-    padding:34px 38px;
-    border-radius:22px;
-    border:1px solid rgba(105,169,239,.24);
+    position: relative;
+    overflow: hidden;
+    padding: 34px 38px;
+    border-radius: 22px;
+    border: 1px solid rgba(105,169,239,.24);
     background:
         radial-gradient(circle at 85% 15%,rgba(52,194,215,.19),transparent 30%),
         linear-gradient(115deg,#142A49,#12324A 58%,#10283A);
-    box-shadow:0 18px 55px rgba(0,0,0,.22);
-    margin-bottom:27px;
+    box-shadow: 0 18px 55px rgba(0,0,0,.22);
+    margin-bottom: 27px;
 }
 
 .hero:after {
-    content:"◈";
-    position:absolute;
-    right:45px;
-    top:-37px;
-    font-size:185px;
-    color:rgba(102,175,255,.08);
+    content: "◈";
+    position: absolute;
+    right: 45px;
+    top: -37px;
+    font-size: 185px;
+    color: rgba(102,175,255,.08);
 }
 
 .eyebrow {
-    font-size:10px;
-    color:#69C9E9;
-    letter-spacing:2.7px;
-    font-weight:800;
-    margin-bottom:13px;
+    font-size: 10px;
+    color: #69C9E9;
+    letter-spacing: 2.7px;
+    font-weight: 800;
+    margin-bottom: 13px;
 }
 
 .hero-title {
-    font-family:'Space Grotesk',sans-serif;
-    font-size:34px;
-    line-height:1.2;
-    font-weight:700;
-    color:#F4F8FF;
-    max-width:780px;
+    font-family: 'Space Grotesk',sans-serif;
+    font-size: 34px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: #F4F8FF;
+    max-width: 780px;
 }
 
 .hero-description {
-    font-size:14px;
-    color:#B4C8DF;
-    line-height:1.7;
-    margin-top:12px;
-    max-width:690px;
+    font-size: 14px;
+    color: #B4C8DF;
+    line-height: 1.7;
+    margin-top: 12px;
+    max-width: 690px;
 }
 
 .hero-tag {
-    display:inline-block;
-    margin-top:19px;
-    padding:7px 12px;
-    border-radius:30px;
-    border:1px solid rgba(111,202,230,.28);
-    color:#91D8EB;
-    background:rgba(30,128,165,.12);
-    font-size:10px;
-    letter-spacing:1px;
-    font-weight:700;
+    display: inline-block;
+    margin-top: 19px;
+    padding: 7px 12px;
+    border-radius: 30px;
+    border: 1px solid rgba(111,202,230,.28);
+    color: #91D8EB;
+    background: rgba(30,128,165,.12);
+    font-size: 10px;
+    letter-spacing: 1px;
+    font-weight: 700;
 }
 
 .section-row {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    margin:28px 0 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 28px 0 15px;
 }
 
 .section-title {
-    font-family:'Space Grotesk',sans-serif;
-    font-size:19px;
-    font-weight:700;
-    color:#EDF3FC;
+    font-family: 'Space Grotesk',sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: #EDF3FC;
 }
 
 .section-caption {
-    color:#7489A4;
-    font-size:11px;
+    color: #7489A4;
+    font-size: 11px;
 }
 
 .kpi-card {
-    position:relative;
-    overflow:hidden;
-    background:linear-gradient(145deg,#142137,#101827);
-    border:1px solid rgba(137,166,205,.17);
-    border-radius:17px;
-    padding:19px;
-    min-height:145px;
-    box-shadow:0 10px 30px rgba(0,0,0,.12);
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg,#142137,#101827);
+    border: 1px solid rgba(137,166,205,.17);
+    border-radius: 17px;
+    padding: 19px;
+    min-height: 145px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.12);
 }
 
 .kpi-card:after {
-    content:"";
-    position:absolute;
-    right:-35px;
-    top:-40px;
-    width:100px;
-    height:100px;
-    border-radius:50%;
-    background:rgba(73,135,255,.08);
-    filter:blur(15px);
+    content: "";
+    position: absolute;
+    right: -35px;
+    top: -40px;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: rgba(73,135,255,.08);
+    filter: blur(15px);
 }
 
 .kpi-top {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
 .kpi-icon {
-    width:35px;
-    height:35px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    border-radius:11px;
-    background:rgba(74,137,255,.14);
-    color:#75A9FF;
-    font-size:17px;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: rgba(74,137,255,.14);
+    color: #75A9FF;
+    font-size: 17px;
 }
 
 .kpi-label {
-    color:#8FA2BC;
-    font-size:10px;
-    font-weight:700;
-    letter-spacing:1.1px;
-    margin-top:15px;
+    color: #8FA2BC;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    margin-top: 15px;
 }
 
 .kpi-value {
-    color:#F3F7FD;
-    font-family:'Space Grotesk',sans-serif;
-    font-size:27px;
-    font-weight:700;
-    margin-top:3px;
+    color: #F3F7FD;
+    font-family: 'Space Grotesk',sans-serif;
+    font-size: 27px;
+    font-weight: 700;
+    margin-top: 3px;
 }
 
 .kpi-note {
-    color:#55C9D5;
-    font-size:10px;
-    margin-top:4px;
-}
-
-.panel {
-    background:linear-gradient(145deg,rgba(20,32,51,.96),rgba(14,24,39,.98));
-    border:1px solid rgba(137,166,205,.15);
-    border-radius:18px;
-    padding:20px 21px 12px;
-    box-shadow:0 12px 32px rgba(0,0,0,.13);
-    margin-bottom:17px;
+    color: #55C9D5;
+    font-size: 10px;
+    margin-top: 4px;
 }
 
 .panel-heading {
-    font-family:'Space Grotesk',sans-serif;
-    font-size:15px;
-    font-weight:700;
-    color:#EAF1FC;
+    font-family: 'Space Grotesk',sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #EAF1FC;
 }
 
 .panel-caption {
-    font-size:11px;
-    color:#8194AE;
-    margin-top:5px;
+    font-size: 11px;
+    color: #8194AE;
+    margin-top: 5px;
 }
 
 .insight {
-    border:1px solid rgba(56,193,208,.22);
-    background:linear-gradient(110deg,rgba(25,100,124,.18),rgba(18,39,60,.65));
-    border-radius:16px;
-    padding:19px 22px;
-    margin:17px 0;
+    border: 1px solid rgba(56,193,208,.22);
+    background: linear-gradient(110deg,rgba(25,100,124,.18),rgba(18,39,60,.65));
+    border-radius: 16px;
+    padding: 19px 22px;
+    margin: 17px 0;
 }
 
 .insight-label {
-    color:#52D1DC;
-    font-size:10px;
-    font-weight:800;
-    letter-spacing:1.6px;
+    color: #52D1DC;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
 }
 
 .insight-text {
-    color:#D3DFED;
-    font-size:13px;
-    line-height:1.7;
-    margin-top:8px;
+    color: #D3DFED;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 8px;
 }
 
 .result-positive {
-    background:linear-gradient(120deg,rgba(20,103,83,.35),rgba(17,49,61,.85));
-    border:1px solid rgba(66,214,164,.35);
-    border-radius:18px;
-    padding:24px;
+    background: linear-gradient(120deg,rgba(20,103,83,.35),rgba(17,49,61,.85));
+    border: 1px solid rgba(66,214,164,.35);
+    border-radius: 18px;
+    padding: 24px;
 }
 
 .result-negative {
-    background:linear-gradient(120deg,rgba(36,63,96,.4),rgba(17,36,57,.85));
-    border:1px solid rgba(100,155,220,.3);
-    border-radius:18px;
-    padding:24px;
+    background: linear-gradient(120deg,rgba(36,63,96,.4),rgba(17,36,57,.85));
+    border: 1px solid rgba(100,155,220,.3);
+    border-radius: 18px;
+    padding: 24px;
 }
 
 .result-label {
-    font-size:10px;
-    font-weight:800;
-    letter-spacing:1.7px;
-    color:#75CFE0;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+    color: #75CFE0;
 }
 
 .result-title {
-    font-family:'Space Grotesk',sans-serif;
-    font-size:25px;
-    font-weight:700;
-    margin-top:11px;
-    color:#F2F7FD;
+    font-family: 'Space Grotesk',sans-serif;
+    font-size: 25px;
+    font-weight: 700;
+    margin-top: 11px;
+    color: #F2F7FD;
 }
 
 .result-description {
-    font-size:12px;
-    color:#AFC2D7;
-    margin-top:8px;
-    line-height:1.6;
+    font-size: 12px;
+    color: #AFC2D7;
+    margin-top: 8px;
+    line-height: 1.6;
 }
 
 div.stButton > button,
 div.stFormSubmitButton > button {
-    border:0;
-    border-radius:11px;
-    min-height:45px;
-    color:white;
-    font-weight:700;
-    background:linear-gradient(100deg,#397EFF,#24BFCB);
-    box-shadow:0 5px 22px rgba(50,125,255,.19);
-    transition:all .2s ease;
+    border: 0;
+    border-radius: 11px;
+    min-height: 45px;
+    color: white;
+    font-weight: 700;
+    background: linear-gradient(100deg,#397EFF,#24BFCB);
+    box-shadow: 0 5px 22px rgba(50,125,255,.19);
+    transition: all .2s ease;
 }
 
 div.stButton > button:hover,
 div.stFormSubmitButton > button:hover {
-    border:0;
-    color:white;
-    background:linear-gradient(100deg,#5794FF,#35D5DF);
-    box-shadow:0 7px 26px rgba(50,150,255,.28);
+    border: 0;
+    color: white;
+    background: linear-gradient(100deg,#5794FF,#35D5DF);
+    box-shadow: 0 7px 26px rgba(50,150,255,.28);
 }
 
 [data-testid="stMetric"] {
-    background:#142238;
-    border:1px solid var(--border);
-    border-radius:13px;
-    padding:15px;
+    background: #142238;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 15px;
 }
 
 [data-testid="stMetricLabel"] {
-    color:#9CB0C9 !important;
+    color: #9CB0C9 !important;
 }
 
 [data-testid="stMetricValue"] {
-    color:#F3F7FD !important;
+    color: #F3F7FD !important;
 }
 
 div[data-baseweb="select"] > div,
 div[data-baseweb="input"] > div {
-    background:#142238;
-    border-color:#30445E;
-    border-radius:9px;
+    background: #142238;
+    border-color: #30445E;
+    border-radius: 9px;
 }
 
 [data-testid="stExpander"] {
-    background:#111E31;
-    border:1px solid var(--border);
-    border-radius:12px;
-}
-
-[data-testid="stProgressBar"] > div > div {
-    background:linear-gradient(90deg,#4388FF,#35D5DF);
+    background: #111E31;
+    border: 1px solid var(--border);
+    border-radius: 12px;
 }
 
 hr {
-    border-color:rgba(137,166,205,.14);
+    border-color: rgba(137,166,205,.14);
 }
 
 .footer {
-    border-top:1px solid rgba(137,166,205,.12);
-    text-align:center;
-    color:#657A95;
-    font-size:10px;
-    letter-spacing:1.2px;
-    padding:24px 5px 5px;
-    margin-top:30px;
+    border-top: 1px solid rgba(137,166,205,.12);
+    text-align: center;
+    color: #657A95;
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    padding: 24px 5px 5px;
+    margin-top: 30px;
 }
-
-div[data-testid="stPlotlyChart"] {
-    border-radius:12px;
-}
-
 </style>
 """, unsafe_allow_html=True)
 
 # =========================================================
-# MODEL LOADING
+# 3. MODEL LOADING
 # =========================================================
 
 @st.cache_resource
@@ -448,7 +427,7 @@ except Exception as error:
 
 
 # =========================================================
-# CONSTANTS
+# 4. CONSTANTS AND CHART STYLING
 # =========================================================
 
 COLORS = {
@@ -460,12 +439,10 @@ COLORS = {
     "red": "#F47B86"
 }
 
-CHART_TEMPLATE = "plotly_dark"
-
 
 def apply_chart_style(fig, height=330):
     fig.update_layout(
-        template=CHART_TEMPLATE,
+        template="plotly_dark",
         height=height,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
@@ -502,7 +479,7 @@ def apply_chart_style(fig, height=330):
 
 
 # =========================================================
-# REUSABLE COMPONENTS
+# 5. REUSABLE UI COMPONENTS
 # =========================================================
 
 def render_hero(title, description, eyebrow, tag):
@@ -558,7 +535,19 @@ def render_footer():
 
 
 # =========================================================
-# SIDEBAR
+# 6. NAVIGATION CALLBACK
+# =========================================================
+
+# IMPORTANT:
+# The callback changes the radio value before Streamlit
+# reruns the script. This prevents the widget state error.
+
+def go_to_predictor():
+    st.session_state["navigation"] = "Purchase Predictor"
+
+
+# =========================================================
+# 7. SIDEBAR
 # =========================================================
 
 with st.sidebar:
@@ -575,12 +564,12 @@ with st.sidebar:
 
     st.divider()
 
-    st.markdown(
-        "<div style='color:#71849E;font-size:10px;"
-        "font-weight:800;letter-spacing:1.5px;"
-        "margin:12px 0;'>WORKSPACE</div>",
-        unsafe_allow_html=True
-    )
+    st.markdown("""
+    <div style="color:#71849E;font-size:10px;
+    font-weight:800;letter-spacing:1.5px;margin:12px 0;">
+        WORKSPACE
+    </div>
+    """, unsafe_allow_html=True)
 
     page = st.radio(
         "Navigation",
@@ -615,7 +604,7 @@ with st.sidebar:
 
 
 # =========================================================
-# OVERVIEW DASHBOARD
+# 8. OVERVIEW DASHBOARD
 # =========================================================
 
 if page == "Overview":
@@ -652,7 +641,7 @@ if page == "Overview":
         "Insights discovered through unsupervised learning"
     )
 
-    left, right = st.columns([1, 1])
+    left, right = st.columns(2)
 
     # -----------------------------------------------------
     # CLUSTER DISTRIBUTION
@@ -687,7 +676,10 @@ if page == "Overview":
             ))
 
             fig.add_annotation(
-                text="<b>12.3K</b><br><span style='font-size:10px'>SESSIONS</span>",
+                text=(
+                    "<b>12.3K</b><br>"
+                    "<span style='font-size:10px'>SESSIONS</span>"
+                ),
                 x=0.5,
                 y=0.5,
                 showarrow=False,
@@ -739,8 +731,7 @@ if page == "Overview":
                 y=[13.57, 29.01],
                 marker=dict(
                     color=[COLORS["blue"], COLORS["cyan"]],
-                    line=dict(width=0),
-                    cornerradius=8
+                    line=dict(width=0)
                 ),
                 text=["13.57%", "29.01%"],
                 textposition="outside",
@@ -879,16 +870,17 @@ if page == "Overview":
     </div>
     """, unsafe_allow_html=True)
 
-    if st.button(
+    # Correct navigation: use a callback, not direct state mutation.
+
+    st.button(
         "Open Purchase Predictor  →",
+        on_click=go_to_predictor,
         use_container_width=True
-    ):
-        st.session_state["navigation"] = "Purchase Predictor"
-        st.rerun()
+    )
 
 
 # =========================================================
-# PURCHASE PREDICTOR
+# 9. PURCHASE PREDICTOR
 # =========================================================
 
 elif page == "Purchase Predictor":
@@ -1048,12 +1040,12 @@ elif page == "Purchase Predictor":
         st.markdown("<br>", unsafe_allow_html=True)
 
         submitted = st.form_submit_button(
-            "✦  Generate Purchase Prediction",
+            "✦ Generate Purchase Prediction",
             use_container_width=True
         )
 
     # -----------------------------------------------------
-    # PREDICTION
+    # PREDICTION LOGIC
     # -----------------------------------------------------
 
     if submitted:
@@ -1186,7 +1178,7 @@ elif page == "Purchase Predictor":
 
 
 # =========================================================
-# MODEL ANALYTICS
+# 10. MODEL ANALYTICS
 # =========================================================
 
 elif page == "Model Analytics":
@@ -1294,7 +1286,7 @@ elif page == "Model Analytics":
 
         render_panel_heading(
             "Top Predictive Features",
-            "Features ranked by their permutation importance"
+            "Features ranked by permutation importance"
         )
 
         fig = go.Figure()
@@ -1349,7 +1341,7 @@ elif page == "Model Analytics":
     """, unsafe_allow_html=True)
 
     # -----------------------------------------------------
-    # METHODOLOGY
+    # PROJECT METHODOLOGY
     # -----------------------------------------------------
 
     render_section(
@@ -1425,7 +1417,7 @@ elif page == "Model Analytics":
 
 
 # =========================================================
-# FOOTER
+# 11. FOOTER
 # =========================================================
 
 render_footer()
