@@ -26,7 +26,7 @@ st.markdown("""
 :root {
     --bg: #080D18;
     --surface: #101827;
-    --surface2: #131F32;
+    --surface2: #142238;
     --border: rgba(137,166,205,.15);
     --blue: #568BFF;
     --cyan: #35D5DF;
@@ -406,8 +406,98 @@ hr {
     padding: 24px 5px 5px;
     margin-top: 30px;
 }
+
+/* PREMIUM MODEL BENCHMARK TABLE */
+
+.benchmark-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-family: 'DM Sans', sans-serif;
+    overflow: hidden;
+    border-radius: 13px;
+    border: 1px solid rgba(137,166,205,.16);
+}
+
+.benchmark-table th {
+    background: #172943;
+    color: #69CFE3;
+    padding: 17px 14px;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 1px;
+    font-weight: 800;
+    border-bottom: 1px solid rgba(105,207,227,.2);
+}
+
+.benchmark-table td {
+    padding: 17px 14px;
+    text-align: center;
+    font-size: 13px;
+    color: #C8D5E7;
+    border-bottom: 1px solid rgba(137,166,205,.10);
+    background: #101B2B;
+}
+
+.benchmark-table tr:nth-child(even) td {
+    background: #142238;
+}
+
+.benchmark-table tr:last-child td {
+    border-bottom: none;
+}
+
+.benchmark-table .model-name {
+    text-align: left;
+    font-weight: 700;
+    color: #EAF2FF;
+    white-space: nowrap;
+}
+
+.benchmark-table .best-row td {
+    background: rgba(35,139,139,.13);
+    border-top: 1px solid rgba(53,213,223,.18);
+    border-bottom: 1px solid rgba(53,213,223,.18);
+}
+
+.benchmark-table .best-row .model-name {
+    color: #55D6D9;
+}
+
+.benchmark-table .best-value {
+    color: #55D6A4;
+    font-weight: 800;
+}
+
+.benchmark-table .metric-value {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+.benchmark-tag {
+    display: inline-block;
+    margin-left: 7px;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .8px;
+    color: #51D9C0;
+    background: rgba(66,214,164,.10);
+    border: 1px solid rgba(66,214,164,.2);
+    border-radius: 20px;
+    padding: 4px 7px;
+    vertical-align: middle;
+}
+
+.benchmark-note {
+    color: #8297B2;
+    font-size: 11px;
+    margin-top: 13px;
+    padding: 0 3px;
+}
+
 </style>
 """, unsafe_allow_html=True)
+
 
 # =========================================================
 # 3. MODEL LOADING
@@ -427,7 +517,7 @@ except Exception as error:
 
 
 # =========================================================
-# 4. CONSTANTS AND CHART STYLING
+# 4. CHART STYLING
 # =========================================================
 
 COLORS = {
@@ -441,6 +531,7 @@ COLORS = {
 
 
 def apply_chart_style(fig, height=330):
+
     fig.update_layout(
         template="plotly_dark",
         height=height,
@@ -483,6 +574,7 @@ def apply_chart_style(fig, height=330):
 # =========================================================
 
 def render_hero(title, description, eyebrow, tag):
+
     st.markdown(f"""
     <div class="hero">
         <div class="eyebrow">{eyebrow}</div>
@@ -494,6 +586,7 @@ def render_hero(title, description, eyebrow, tag):
 
 
 def render_section(title, caption=""):
+
     st.markdown(f"""
     <div class="section-row">
         <div class="section-title">{title}</div>
@@ -503,6 +596,7 @@ def render_section(title, caption=""):
 
 
 def render_kpi(icon, label, value, note):
+
     st.markdown(f"""
     <div class="kpi-card">
         <div class="kpi-top">
@@ -516,6 +610,7 @@ def render_kpi(icon, label, value, note):
 
 
 def render_panel_heading(title, caption):
+
     st.markdown(f"""
     <div style="padding:2px 2px 8px;">
         <div class="panel-heading">{title}</div>
@@ -525,6 +620,7 @@ def render_panel_heading(title, caption):
 
 
 def render_footer():
+
     st.markdown("""
     <div class="footer">
         E-COMMERCE BEHAVIOUR INTELLIGENCE & PURCHASE PREDICTION
@@ -537,10 +633,6 @@ def render_footer():
 # =========================================================
 # 6. NAVIGATION CALLBACK
 # =========================================================
-
-# IMPORTANT:
-# The callback changes the radio value before Streamlit
-# reruns the script. This prevents the widget state error.
 
 def go_to_predictor():
     st.session_state["navigation"] = "Purchase Predictor"
@@ -643,9 +735,7 @@ if page == "Overview":
 
     left, right = st.columns(2)
 
-    # -----------------------------------------------------
     # CLUSTER DISTRIBUTION
-    # -----------------------------------------------------
 
     with left:
 
@@ -711,9 +801,7 @@ if page == "Overview":
                 "12.33% belong to Cluster 1."
             )
 
-    # -----------------------------------------------------
     # PURCHASE RATE
-    # -----------------------------------------------------
 
     with right:
 
@@ -778,9 +866,7 @@ if page == "Overview":
     </div>
     """, unsafe_allow_html=True)
 
-    # -----------------------------------------------------
     # MODEL PERFORMANCE
-    # -----------------------------------------------------
 
     render_section(
         "Predictive Performance",
@@ -869,8 +955,6 @@ if page == "Overview":
         </div>
     </div>
     """, unsafe_allow_html=True)
-
-    # Correct navigation: use a callback, not direct state mutation.
 
     st.button(
         "Open Purchase Predictor  →",
@@ -1043,10 +1127,6 @@ elif page == "Purchase Predictor":
             "✦ Generate Purchase Prediction",
             use_container_width=True
         )
-
-    # -----------------------------------------------------
-    # PREDICTION LOGIC
-    # -----------------------------------------------------
 
     if submitted:
 
@@ -1241,14 +1321,97 @@ elif page == "Model Analytics":
 
     with st.container(border=True):
 
-        st.dataframe(
-            comparison.style.format("{:.4f}"),
-            use_container_width=True
+        render_panel_heading(
+            "Model Benchmark",
+            "Compare the performance of all three classification models"
         )
 
-    # -----------------------------------------------------
+        metric_columns = [
+            "Accuracy",
+            "Precision",
+            "Recall",
+            "F1-Score",
+            "ROC-AUC"
+        ]
+
+        rows_html = ""
+
+        for model_name, row in comparison.iterrows():
+
+            is_best = model_name == "Random Forest"
+
+            row_class = "best-row" if is_best else ""
+
+            display_name = (
+                model_name +
+                (
+                    ' <span class="benchmark-tag">TOP MODEL</span>'
+                    if is_best else ""
+                )
+            )
+
+            rows_html += f"""
+            <tr class="{row_class}">
+                <td class="model-name">{display_name}</td>
+            """
+
+            for metric in metric_columns:
+
+                value = row[metric]
+
+                # Random Forest leads on these four metrics.
+                # Logistic Regression leads on recall.
+                best_value = (
+                    is_best and
+                    metric in [
+                        "Accuracy",
+                        "Precision",
+                        "F1-Score",
+                        "ROC-AUC"
+                    ]
+                )
+
+                value_class = (
+                    "best-value" if best_value else "metric-value"
+                )
+
+                rows_html += f"""
+                <td class="{value_class}">{value:.4f}</td>
+                """
+
+            rows_html += "</tr>"
+
+        header_html = "".join(
+            f"<th>{metric.upper()}</th>"
+            for metric in metric_columns
+        )
+
+        table_html = f"""
+        <table class="benchmark-table">
+            <thead>
+                <tr>
+                    <th style="text-align:left;">MODEL</th>
+                    {header_html}
+                </tr>
+            </thead>
+            <tbody>
+                {rows_html}
+            </tbody>
+        </table>
+
+        <div class="benchmark-note">
+            ✦ Random Forest leads in accuracy, precision, F1-score
+            and ROC-AUC. Logistic Regression achieves the highest recall.
+            Values represent five-fold cross-validation averages.
+        </div>
+        """
+
+        st.markdown(
+            table_html,
+            unsafe_allow_html=True
+        )
+
     # FEATURE IMPORTANCE
-    # -----------------------------------------------------
 
     render_section(
         "Feature Importance",
@@ -1340,9 +1503,7 @@ elif page == "Model Analytics":
     </div>
     """, unsafe_allow_html=True)
 
-    # -----------------------------------------------------
     # PROJECT METHODOLOGY
-    # -----------------------------------------------------
 
     render_section(
         "Project Methodology",
