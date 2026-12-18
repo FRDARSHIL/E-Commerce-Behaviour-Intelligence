@@ -63,13 +63,13 @@ It brings the complete analytical workflow into one interactive Streamlit applic
 
 ### 🎯 Purchase Predictor
 <p align="center">
-  <img src="Nexus_ReadMe_ss/Predictor.png" width="70%">
+  <img src="Nexus_ReadMe_ss/Predictor1.png" width="70%">
 </p>
 
 ### 🎯 Purchase Prediction
 <p align="center">
   <img src="Nexus_ReadMe_ss/Prediction1.png" width="49%">
-  <img src="Nexus_ReadMe_ss/Prediction2.png" width="49%">
+  <img src="Nexus_ReadMe_ss/Prediction1.png" width="49%">
 </p>
 
 ### 📊 Model Analytics 
