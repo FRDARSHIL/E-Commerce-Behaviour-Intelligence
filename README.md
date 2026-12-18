@@ -54,12 +54,29 @@ It brings the complete analytical workflow into one interactive Streamlit applic
 
 > Add your actual Streamlit screenshots here to showcase the application.
 
-<!--
-Example:
-![NEXUS Dashboard](screenshots/dashboard.png)
-![Purchase Predictor](screenshots/predictor.png)
-![Model Analytics](screenshots/model-analytics.png)
--->
+### 🖥️ Dashboard Overview
+
+<p align="center">
+  <img src="Nexus_ReadMe_ss/Overview1.png" width="49%">
+  <img src="Nexus_ReadMe_ss/Overview2.png" width="49%">
+</p>
+
+### 🎯 Purchase Predictor
+<p align="center">
+  <img src="Nexus_ReadMe_ss/Predictor.png" width="70%">
+</p>
+
+### 🎯 Purchase Prediction
+<p align="center">
+  <img src="Nexus_ReadMe_ss/Prediction1.png" width="49%">
+  <img src="Nexus_ReadMe_ss/Prediction2.png" width="49%">
+</p>
+
+### 📊 Model Analytics 
+<p align="center">
+  <img src="Nexus_ReadMe_ss/Analytics1.png" width="49%">
+  <img src="Nexus_ReadMe_ss/Analytics2.png" width="49%">
+</p>
 
 ## 📂 Dataset at a Glance
 
